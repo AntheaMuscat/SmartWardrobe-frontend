@@ -36,6 +36,8 @@ function Analytics() {
          credentials: "include",
       })
          .then((res) => {
+            if (res.status === 401)
+               throw new Error("Connect Google Calendar on the Calendar page to see your outfit analytics");
             if (!res.ok) throw new Error(`Status ${res.status}`);
             return res.json();
          })
@@ -57,7 +59,7 @@ function Analytics() {
                   fontSize: "1.1rem",
                }}
             >
-               {error ? `Couldn't load analytics (${error}). Please try again later.` : "Loading analytics…"}
+               {error ? `${error}.` : "Loading analytics…"}
             </div>
          </>
       );

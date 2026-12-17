@@ -21,25 +21,16 @@ const localizer = dateFnsLocalizer({
    locales,
 });
 
-// Google Login
-async function connectGoogle() {
+// Google Login: opens Google's consent screen in a popup. When it finishes, the
+// popup sends a token back (see demo/mockServer.js) and the calendar reloads.
+function connectGoogle() {
    if (API_DEMO) {
       alert("Google Calendar sync is turned off in demo mode. Outfits you plan are saved in this browser session instead.");
       return;
    }
-   try {
-      const res = await fetch(`${API_URL}/google/login`, {
-         method: "GET",
-         credentials: "include",
-      });
-
-      const data = await res.json();
-      if (data.auth_url) {
-         window.open(data.auth_url, "_blank", "width=500,height=600");
-      }
-   } catch (err) {
-      console.error("Google login error:", err);
-   }
+   const url = `${API_URL}/google/login?redirect=1&origin=${encodeURIComponent(window.location.origin)}`;
+   const popup = window.open(url, "google-login", "width=500,height=650");
+   if (!popup) alert("Please allow pop-ups for this site to connect Google Calendar.");
 }
 
 function extractImageFromDescription(desc) {
@@ -59,6 +50,7 @@ function CalendarPage() {
    const [loading, setLoading] = useState(false);
 
    const [calendarLoading, setCalendarLoading] = useState(true);
+   const [googleConnected, setGoogleConnected] = useState(null);
 
    const [startHour, setStartHour] = useState(9);
    const [startMinute, setStartMinute] = useState(0);
@@ -80,9 +72,11 @@ function CalendarPage() {
          const data = await res.json();
 
          if (!Array.isArray(data)) {
+            setGoogleConnected(false);
             setCalendarLoading(false);
             return;
          }
+         setGoogleConnected(true);
 
          const mapped = data
             .filter((ev) => ev.summary?.startsWith("Outfit: "))
@@ -114,6 +108,9 @@ function CalendarPage() {
    }, []);
    useEffect(() => {
       loadGoogleEvents();
+      const onConnected = () => loadGoogleEvents();
+      window.addEventListener("sw-google-connected", onConnected);
+      return () => window.removeEventListener("sw-google-connected", onConnected);
    }, [loadGoogleEvents]);
 
    const location = useLocation();
@@ -214,7 +211,7 @@ function CalendarPage() {
          setModalOpen(false);
 
          try {
-            await fetch(`${API_URL}/calendar/add`, {
+            const res = await fetch(`${API_URL}/calendar/add`, {
                method: "POST",
                headers: { "Content-Type": "application/json" },
                credentials: "include",
@@ -226,6 +223,12 @@ function CalendarPage() {
                   image_url: selectedItem.image_path,
                }),
             });
+
+            if (res.status === 401) {
+               setEvents((prev) => prev.filter((e) => e.id !== newEvent.id));
+               alert("Connect Google Calendar first, then plan your outfit again.");
+               return;
+            }
 
             loadGoogleEvents();
          } catch (err) {
@@ -381,8 +384,18 @@ function CalendarPage() {
                      boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
                   }}
                >
-                  Connect Google Calendar
+                  {googleConnected ? "Reconnect Google Calendar" : "Connect Google Calendar"}
                </button>
+               {googleConnected === false && !API_DEMO && (
+                  <p style={{ color: "#64748b", fontSize: "0.9rem", marginTop: "10px" }}>
+                     Connect your Google account to see and plan outfits in your calendar.
+                  </p>
+               )}
+               {googleConnected && (
+                  <p style={{ color: "#15803d", fontSize: "0.9rem", marginTop: "10px" }}>
+                     ✓ Connected to Google Calendar
+                  </p>
+               )}
             </div>
 
             <div

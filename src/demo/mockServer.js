@@ -290,9 +290,33 @@ const startsWithBase = (url, base) => {
 
 const isFallbackWorthy = (res) => res.status >= 500;
 
-// Answers Raspberry Pi requests with simulated data (when PI_DEMO is on), and
-// backend requests with sample data when API_DEMO is on or the backend can't
-// be reached. Everything else goes to the network as normal.
+// Only read-only wardrobe data falls back to samples. The chatbot, calendar and
+// analytics always use the real backend, so their errors are shown as they are.
+const FALLBACK_PATHS = ["/wardrobe", "/outfits", "/wardrobe/list"];
+
+export const GOOGLE_TOKEN_KEY = "sw-google-session";
+
+const getGoogleToken = () => {
+   try {
+      return localStorage.getItem(GOOGLE_TOKEN_KEY);
+   } catch {
+      return null;
+   }
+};
+
+// Adds the signed Google token (from the Calendar login popup) to backend requests,
+// so Google Calendar works even when the browser blocks third-party cookies.
+const withGoogleHeader = (input, init) => {
+   const token = getGoogleToken();
+   if (!token) return [input, init];
+   const headers = new Headers(init.headers || (typeof input === "object" ? input.headers : undefined));
+   headers.set("X-Google-Session", token);
+   return [input, { ...init, headers }];
+};
+
+// Simulates the Raspberry Pi (when PI_DEMO is on), and answers wardrobe requests
+// with sample data when API_DEMO is on or the backend can't be reached.
+// Everything else goes to the network as normal.
 export function installMockServer({ piDemo, apiDemo }) {
    const realFetch = window.fetch.bind(window);
    let warned = false;
@@ -317,11 +341,13 @@ export function installMockServer({ piDemo, apiDemo }) {
             await wait(250);
             return handleApi(url.pathname, method, init);
          }
+         const canFallBack = method === "GET" && FALLBACK_PATHS.includes(url.pathname);
          try {
-            const res = await realFetch(input, init);
-            if (!isFallbackWorthy(res)) return res;
+            const res = await realFetch(...withGoogleHeader(input, init));
+            if (!(canFallBack && isFallbackWorthy(res))) return res;
             throw new Error(`Backend returned ${res.status}`);
          } catch (err) {
+            if (!canFallBack) throw err;
             if (!warned) {
                console.warn("Backend unavailable, using sample data instead:", err);
                warned = true;
@@ -334,4 +360,16 @@ export function installMockServer({ piDemo, apiDemo }) {
 
       return realFetch(input, init);
    };
+
+   // The Google login popup sends the signed token back with postMessage.
+   window.addEventListener("message", (event) => {
+      if (!startsWithBase(new URL(event.origin), API_URL)) return;
+      if (event.data?.type !== "sw-google-auth" || !event.data.token) return;
+      try {
+         localStorage.setItem(GOOGLE_TOKEN_KEY, event.data.token);
+      } catch {
+         /* storage unavailable: the session cookie may still work */
+      }
+      window.dispatchEvent(new Event("sw-google-connected"));
+   });
 }
