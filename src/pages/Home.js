@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
-import "bootstrap/dist/css/bootstrap.min.css";
+import PageHeader from "../components/PageHeader";
 import { API_URL } from "../config";
 
 function Home() {
@@ -16,9 +16,9 @@ function Home() {
    // Greeting based on time of day
    useEffect(() => {
       const hour = new Date().getHours();
-      if (hour < 12) setGreeting("Good Morning");
-      else if (hour < 18) setGreeting("Good Afternoon");
-      else setGreeting("Good Evening");
+      if (hour < 12) setGreeting("Good morning");
+      else if (hour < 18) setGreeting("Good afternoon");
+      else setGreeting("Good evening");
    }, []);
 
    // ────────────────────────────────────────────────────────────────────────────────
@@ -292,165 +292,209 @@ function Home() {
       return "🌤 Mild & comfortable — shirt + trousers is perfect.";
    };
 
+   const capitalize = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : "");
+
    return (
       <>
          <Navbar />
-         <div
-            className="d-flex flex-column align-items-center justify-content-center text-center"
-            style={{
-               minHeight: "100vh",
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               color: colors.black,
-               fontFamily: "'Inter', sans-serif",
-               overflow: "hidden",
-               padding: "2rem",
-            }}
-         >
-            {weatherData && (
-               <motion.div
-                  className="rounded-5 shadow-lg p-5 mb-5"
-                  style={{
-                     width: "100%",
-                     maxWidth: "900px",
-                     background: `linear-gradient(145deg, ${colors.surface}, ${colors.secondary})`,
-                     boxShadow: `0 20px 50px rgba(0,0,0,0.1)`,
-                  }}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-               >
-                  <h1 className="fw-bold mb-3" style={{ color: colors.primary, fontSize: "3rem" }}>
-                     {greeting}, Anthea 🌤️
-                  </h1>
-                  <p className="lead mb-4" style={{ color: colors.textMuted }}>
-                     Here’s what the sky looks like today.
-                  </p>
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader
+                  title={`${greeting}, Anthea`}
+                  intro="Here's today's weather in Malta, and an outfit from your wardrobe to match it."
+               />
 
-                  <div className="d-flex flex-column flex-md-row justify-content-around align-items-center">
-                     <div className="text-center mb-4 mb-md-0">
-                        <img
-                           src={weatherData.icon}
-                           alt="Weather"
-                           className="img-fluid mb-3"
-                           style={{ width: "100px" }}
-                        />
-                        <h1 className="fw-bold" style={{ color: colors.primary, fontSize: "4rem" }}>
-                           {weatherData.temperature}°C
-                        </h1>
-                        <p style={{ color: colors.textMuted }}>{weatherData.description}</p>
-                        <p style={{ color: colors.primary, marginTop: "10px" }}>
-                           {getWeatherSuggestion(weatherData.temperature, weatherData.condition)}
-                        </p>
-                     </div>
-
-                     <div className="text-md-start text-center">
-                        <h4 style={{ color: colors.primary }}>{weatherData.location}</h4>
-                        <p>Feels like {weatherData.feelsLike}°</p>
-                        <p>💧 {weatherData.humidity} humidity</p>
-                        <p>💨 {weatherData.wind} wind speed</p>
-                     </div>
-                  </div>
-               </motion.div>
-            )}
-
-            <div className="mb-4">
-               <label htmlFor="style" className="fw-semibold me-2">
-                  Choose your style:
-               </label>
-               <select
-                  id="style"
-                  value={selectedStyle}
-                  onChange={(e) => setSelectedStyle(e.target.value)}
-                  className="form-select"
-                  style={{
-                     width: "200px",
-                     display: "inline-block",
-                     borderRadius: "10px",
-                     border: `2px solid ${colors.primary}`,
-                  }}
-               >
-                  {availableStyles.map((style) => (
-                     <option key={style} value={style}>
-                        {style.charAt(0).toUpperCase() + style.slice(1)}
-                     </option>
-                  ))}
-               </select>
-            </div>
-
-            {outfitData ? (
-               <motion.div
-                  className="rounded-5 shadow-lg p-5 position-relative"
-                  style={{
-                     width: "100%",
-                     maxWidth: "900px",
-                     background: colors.surface,
-                     boxShadow: `0 20px 60px rgba(0,0,0,0.12)`,
-                  }}
-                  initial={{ opacity: 0, y: 50 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 1, delay: 0.4 }}
-               >
-                  <h2 className="fw-bold mb-4" style={{ color: colors.primary }}>
-                     Your Perfect Outfit Today 👕
-                  </h2>
-                  <div className="row align-items-center justify-content-center">
-                     <div className="col-md-6 text-center mb-4 mb-md-0">
-                        <div className="d-flex flex-wrap justify-content-center gap-3">
-                           {outfitData.map((item, i) => (
-                              item && (
-                                 <motion.div key={i} className="text-center" whileHover={{ scale: 1.05 }}>
-                                    <img
-                                       src={item.image_path}
-                                       alt={item.type}
-                                       className="img-fluid rounded-4 mb-2"
-                                       style={{
-                                          maxWidth: "220px",
-                                          maxHeight: "280px",
-                                          objectFit: "contain",
-                                          backgroundColor: "#f8f9fa",
-                                       }}
-                                    />
-                                    <p className="mb-1 fw-bold" style={{ fontSize: "1rem" }}>
-                                       {item.type}
-                                    </p>
-                                    {isOuterwear(item.type) && <small className="text-muted">Layer</small>}
-                                 </motion.div>
-                              )
-                           ))}
-                        </div>
-                     </div>
-
-                     <div className="col-md-6 text-md-start text-center">
-                        {outfitData.map((item, i) => (
-                           item && (
-                              <div key={i} className="mb-3">
-                                 <h5 className="fw-bold" style={{ color: colors.primary }}>
-                                    {item.type}
-                                    {isOuterwear(item.type) && <small className="text-muted ms-2">(Layer)</small>}
-                                 </h5>
-                                 <p style={{ color: colors.textMuted }}>
-                                    Style: <strong>{item.style}</strong> | Colour: {item.colour}
-                                 </p>
+               <div className="row g-4 align-items-stretch">
+                  {/* Weather */}
+                  <div className="col-lg-5">
+                     {weatherData && (
+                        <motion.section
+                           className="sw-card h-100"
+                           style={{
+                              padding: "28px",
+                              background: "linear-gradient(160deg, #FFFFFF 0%, #FDEEF4 100%)",
+                           }}
+                           initial={{ opacity: 0, y: 12 }}
+                           animate={{ opacity: 1, y: 0 }}
+                           aria-label="Today's weather"
+                        >
+                           <div className="d-flex justify-content-between align-items-start">
+                              <div>
+                                 <h2 className="sw-section-title" style={{ marginBottom: 2 }}>
+                                    {weatherData.location}
+                                 </h2>
+                                 <p style={{ color: colors.textMuted, margin: 0 }}>{weatherData.description}</p>
                               </div>
-                           )
-                        ))}
-                     </div>
+                              <img
+                                 src={weatherData.icon}
+                                 alt=""
+                                 width="84"
+                                 height="84"
+                                 style={{
+                                    background: "#FFFFFF",
+                                    borderRadius: "50%",
+                                    boxShadow: "0 6px 18px rgba(91,56,140,0.12)",
+                                 }}
+                              />
+                           </div>
+
+                           <div
+                              className="sw-display"
+                              style={{ fontSize: "4.5rem", color: colors.textMain, margin: "8px 0 4px" }}
+                           >
+                              {weatherData.temperature}°
+                           </div>
+
+                           <div className="d-flex flex-wrap gap-2 mb-4">
+                              {[
+                                 `Feels like ${weatherData.feelsLike}°`,
+                                 `${weatherData.humidity} humidity`,
+                                 `${weatherData.wind} wind`,
+                              ].map((t) => (
+                                 <span
+                                    key={t}
+                                    style={{
+                                       background: "#FFFFFF",
+                                       border: `1px solid ${colors.border}`,
+                                       borderRadius: 999,
+                                       padding: "4px 12px",
+                                       fontSize: "0.88rem",
+                                       fontWeight: 600,
+                                       color: colors.textMain,
+                                    }}
+                                 >
+                                    {t}
+                                 </span>
+                              ))}
+                           </div>
+
+                           <p
+                              style={{
+                                 background: colors.accent2,
+                                 color: colors.accent1,
+                                 borderRadius: 16,
+                                 padding: "12px 16px",
+                                 margin: 0,
+                                 fontWeight: 600,
+                              }}
+                           >
+                              {getWeatherSuggestion(weatherData.temperature, weatherData.condition)}
+                           </p>
+                        </motion.section>
+                     )}
                   </div>
-               </motion.div>
-            ) : (
-               <motion.div
-                  className="p-4 rounded-4 text-center"
-                  style={{ background: "#fff3cd", border: "1px solid #ffeaa7" }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-               >
-                  <p className="mb-2 fw-bold">No outfit found 😔</p>
-                  <p className="mb-0 small">
-                     Make sure your wardrobe includes <em>shirts</em>, <em>trousers</em>, or{" "}
-                     <em>dresses</em> — perfect for daily combinations.
-                  </p>
-               </motion.div>
-            )}
-         </div>
+
+                  {/* Outfit */}
+                  <div className="col-lg-7">
+                     <motion.section
+                        className="sw-card h-100"
+                        style={{ padding: "28px" }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 }}
+                        aria-label="Today's outfit"
+                     >
+                        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                           <h2 className="sw-section-title" style={{ margin: 0 }}>
+                              Today's outfit
+                           </h2>
+                           <div className="d-flex align-items-center gap-2">
+                              <label htmlFor="style" className="visually-hidden">
+                                 Style
+                              </label>
+                              <select
+                                 id="style"
+                                 value={selectedStyle}
+                                 onChange={(e) => setSelectedStyle(e.target.value)}
+                                 className="form-select"
+                                 style={{ width: 170, borderRadius: 999, fontWeight: 600 }}
+                              >
+                                 {availableStyles.map((style) => (
+                                    <option key={style} value={style}>
+                                       {style === "all" ? "Any style" : capitalize(style)}
+                                    </option>
+                                 ))}
+                              </select>
+                              <button
+                                 className="sw-btn sw-btn-soft"
+                                 style={{ padding: "0.5rem 1rem" }}
+                                 onClick={() => pickWeatherAppropriateOutfit(allItems, weatherData?.condition)}
+                                 disabled={!allItems.length}
+                              >
+                                 Try another
+                              </button>
+                           </div>
+                        </div>
+
+                        {outfitData ? (
+                           <div
+                              className="d-grid"
+                              style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16 }}
+                           >
+                              {outfitData.map(
+                                 (item, i) =>
+                                    item && (
+                                       <figure key={i} style={{ margin: 0 }}>
+                                          <img
+                                             src={item.image_path}
+                                             alt={item.type}
+                                             style={{
+                                                width: "100%",
+                                                height: 200,
+                                                objectFit: "contain",
+                                                background: "#FBF7FD",
+                                                borderRadius: 18,
+                                                padding: 14,
+                                             }}
+                                          />
+                                          <figcaption style={{ padding: "10px 4px 0" }}>
+                                             <strong style={{ display: "block", textTransform: "capitalize" }}>
+                                                {item.type}
+                                                {isOuterwear(item.type) && (
+                                                   <span
+                                                      style={{
+                                                         marginLeft: 8,
+                                                         background: colors.mint,
+                                                         color: "#2F6F58",
+                                                         borderRadius: 999,
+                                                         padding: "1px 8px",
+                                                         fontSize: "0.75rem",
+                                                      }}
+                                                   >
+                                                      Layer
+                                                   </span>
+                                                )}
+                                             </strong>
+                                             <span style={{ color: colors.textMuted, textTransform: "capitalize", fontSize: "0.92rem" }}>
+                                                {item.colour} · {item.style}
+                                             </span>
+                                          </figcaption>
+                                       </figure>
+                                    )
+                              )}
+                           </div>
+                        ) : (
+                           <div
+                              style={{
+                                 background: "#FFF8E6",
+                                 border: "1px solid #FBE3A6",
+                                 borderRadius: 18,
+                                 padding: "20px 22px",
+                              }}
+                           >
+                              <p className="mb-1" style={{ fontWeight: 700 }}>
+                                 No outfit fits today's weather yet
+                              </p>
+                              <p className="mb-0" style={{ color: colors.textMuted }}>
+                                 Add a few more tops, bottoms or dresses to your wardrobe, or try another style.
+                              </p>
+                           </div>
+                        )}
+                     </motion.section>
+                  </div>
+               </div>
+            </div>
+         </main>
       </>
    );
 }

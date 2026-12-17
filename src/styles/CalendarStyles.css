@@ -9,7 +9,7 @@
    align-self: flex-end;
    font-weight: 600;
    font-size: 0.9rem;
-   color: #1f2937;
+   color: #33264A;
    margin-bottom: 4px;
 }
 
@@ -30,12 +30,12 @@
 }
 
 .cell-outfits::-webkit-scrollbar-thumb {
-   background: rgba(15, 23, 42, 0.35);
+   background: rgba(51, 38, 74, 0.35);
    border-radius: 4px;
 }
 
 .cell-outfits::-webkit-scrollbar-track {
-   background: rgba(148, 163, 184, 0.18);
+   background: rgba(201, 182, 228, 0.25);
    border-radius: 4px;
 }
 
@@ -47,14 +47,14 @@
    background-position: center;
    background-repeat: no-repeat;
    border: 2px solid #ffffffaa;
-   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+   box-shadow: 0 2px 6px rgba(51, 38, 74, 0.35);
    position: relative;
    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .calendar-outfit:hover {
    transform: scale(1.05);
-   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.42);
+   box-shadow: 0 6px 16px rgba(51, 38, 74, 0.42);
 }
 
 .delete-btn {
@@ -65,7 +65,7 @@
    height: 24px;
    border-radius: 50%;
    border: none;
-   background: rgba(255, 0, 0, 0.85);
+   background: rgba(217, 71, 122, 0.92);
    color: #fff;
    font-size: 1rem;
    font-weight: bold;
@@ -109,7 +109,7 @@
 
 .week-event-title {
    font-weight: 600;
-   color: #1f2937;
+   color: #33264A;
    font-size: 0.9rem;
 }
 
@@ -298,4 +298,105 @@
       font-size: 0.8rem;
       padding: 6px 0;
    }
+}
+
+/* ── Smart Wardrobe theme for react-big-calendar ── */
+.sw-calendar .rbc-calendar {
+   font-family: var(--sw-text);
+   color: var(--sw-ink);
+}
+
+.sw-calendar .rbc-toolbar {
+   margin-bottom: 14px;
+   gap: 8px;
+}
+
+.sw-calendar .rbc-toolbar .rbc-toolbar-label {
+   font-family: var(--sw-display);
+   font-weight: 600;
+   font-size: 1.35rem;
+}
+
+.sw-calendar .rbc-btn-group button {
+   border: 1.5px solid var(--sw-border);
+   color: var(--sw-ink);
+   font-weight: 600;
+   padding: 0.4rem 0.9rem;
+   background: #fff;
+}
+
+.sw-calendar .rbc-btn-group button:first-child:not(:last-child) {
+   border-radius: 999px 0 0 999px;
+}
+
+.sw-calendar .rbc-btn-group button:last-child:not(:first-child) {
+   border-radius: 0 999px 999px 0;
+}
+
+.sw-calendar .rbc-btn-group button:hover,
+.sw-calendar .rbc-btn-group button:focus {
+   background: var(--sw-lilac);
+   border-color: #d9cbef;
+}
+
+.sw-calendar .rbc-btn-group button.rbc-active,
+.sw-calendar .rbc-btn-group button.rbc-active:hover {
+   background: var(--sw-violet);
+   border-color: var(--sw-violet);
+   color: #fff;
+   box-shadow: none;
+}
+
+.sw-calendar .rbc-month-view,
+.sw-calendar .rbc-time-view,
+.sw-calendar .rbc-agenda-view table.rbc-agenda-table {
+   border-color: var(--sw-border);
+   border-radius: 16px;
+   overflow: hidden;
+}
+
+.sw-calendar .rbc-header {
+   border-color: var(--sw-border);
+   color: var(--sw-muted);
+   font-weight: 700;
+   font-size: 0.85rem;
+   padding: 8px 4px;
+   background: #fbf8fd;
+}
+
+.sw-calendar .rbc-day-bg + .rbc-day-bg,
+.sw-calendar .rbc-month-row + .rbc-month-row,
+.sw-calendar .rbc-header + .rbc-header,
+.sw-calendar .rbc-time-content,
+.sw-calendar .rbc-timeslot-group,
+.sw-calendar .rbc-time-header-content,
+.sw-calendar .rbc-day-slot .rbc-time-slot {
+   border-color: var(--sw-border);
+}
+
+.sw-calendar .rbc-off-range-bg {
+   background: #faf7fc;
+}
+
+.sw-calendar .rbc-off-range .cell-date {
+   color: #c4b8d3;
+}
+
+.sw-calendar .rbc-today {
+   background: var(--sw-blush-soft);
+}
+
+.sw-calendar .rbc-now .cell-date {
+   color: var(--sw-violet);
+}
+
+.sw-calendar .rbc-event,
+.sw-calendar .rbc-day-slot .rbc-background-event {
+   background: transparent;
+   border: none;
+   padding: 0;
+}
+
+.sw-calendar .rbc-current-time-indicator {
+   background: var(--sw-violet);
 }

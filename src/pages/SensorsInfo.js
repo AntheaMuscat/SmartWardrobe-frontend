@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { colors } from "../styles/theme";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -30,90 +31,115 @@ export default function SensorsInfo() {
       return () => clearInterval(interval);
    }, []);
 
+   const latest = logs[0];
+   const time = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+   const day = (ts) => new Date(ts).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+   const ledSwatch = (log) => (
+      <span className="d-inline-flex align-items-center gap-2">
+         <span
+            aria-hidden="true"
+            style={{
+               width: 14,
+               height: 14,
+               borderRadius: "50%",
+               background: log.led_color ? `rgb(${log.led_color.join(",")})` : "#ddd",
+               border: "1px solid rgba(51,38,74,0.15)",
+            }}
+         />
+         {log.led_brightness != null ? `${Math.round(log.led_brightness * 100)}%` : "—"}
+      </span>
+   );
+
    return (
       <>
          <Navbar />
-         <div
-            style={{
-               minHeight: "100vh",
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               padding: "3rem 2rem",
-               fontFamily: "'Inter', sans-serif",
-            }}
-         >
-            <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-               <motion.h1
-                  style={{
-                     color: colors.primary,
-                     fontSize: "2.8rem",
-                     textAlign: "center",
-                     marginBottom: "0.5rem",
-                  }}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-               >
-                  📡 Smart Wardrobe Sensor Dashboard
-               </motion.h1>
-               <motion.p
-                  style={{ color: "#555", textAlign: "center", marginBottom: "2rem" }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
-               >
-                  {DEMO_MODE
-                     ? "Simulated temperature, humidity, motion and LED readings (no Raspberry Pi connected). Updates every 10 seconds."
-                     : "Live temperature, humidity, motion, and LED status from your Raspberry Pi sensors. Updates every 10 seconds."}
-               </motion.p>
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader
+                  title="Sensors"
+                  intro={
+                     DEMO_MODE
+                        ? "Simulated readings from the wardrobe's DHT sensor, motion sensor and LED strip. Updates every 10 seconds."
+                        : "Live readings from the wardrobe's DHT sensor, motion sensor and LED strip. Updates every 10 seconds."
+                  }
+               />
 
                {loading ? (
-                  <p style={{ textAlign: "center", fontSize: "1.2rem" }}>Loading sensor logs...</p>
+                  <p style={{ color: colors.textMuted }}>Loading sensor readings…</p>
                ) : logs.length === 0 ? (
-                  <p style={{ textAlign: "center", fontSize: "1.2rem" }}>No logs yet.</p>
+                  <div className="sw-card p-4">No readings yet. Check that the Raspberry Pi is running.</div>
                ) : (
-                  <div
-                     style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
-                        gap: "20px",
-                     }}
-                  >
-                     {logs.map((log, idx) => (
-                        <motion.div
-                           key={idx}
-                           style={{
-                              backgroundColor: colors.white,
-                              borderRadius: "16px",
-                              padding: "1.5rem",
-                              boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
-                              display: "flex",
-                              flexDirection: "column",
-                              gap: "0.5rem",
-                              position: "relative",
-                           }}
-                           initial={{ opacity: 0, y: 20 }}
-                           animate={{ opacity: 1, y: 0 }}
-                           transition={{ delay: idx * 0.05 }}
-                        >
-                           <h4 style={{ color: colors.primary, marginBottom: "0.5rem" }}>
-                              {new Date(log.timestamp).toLocaleString()}
-                           </h4>
-                           <p style={{ margin: 0 }}><strong>Temperature:</strong> {log.temperature ?? "—"}°C</p>
-                           <p style={{ margin: 0 }}><strong>Humidity:</strong> {log.humidity ?? "—"}%</p>
-                           <p style={{ margin: 0 }}>
-                              <strong>Motion:</strong> {log.motion_detected ? "✅ Detected" : "❌ None"}
-                           </p>
-                           <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                              <strong>LED:</strong>{" "}
-                              <span style={{ color: `rgb(${log.led_color?.join(",")})` }}>■</span>
-                              {log.led_brightness ?? "—"}
-                           </p>
-                        </motion.div>
-                     ))}
-                  </div>
+                  <>
+                     <div className="row g-3 mb-4">
+                        {[
+                           ["Temperature", `${latest.temperature ?? "—"}°C`, "#FDEEF4"],
+                           ["Humidity", `${latest.humidity ?? "—"}%`, "#E9F7F1"],
+                           ["Motion", latest.motion_detected ? "Detected" : "None", "#FFF6DD"],
+                           ["Light", ledSwatch(latest), "#F1EBFC"],
+                        ].map(([label, value, bg]) => (
+                           <div key={label} className="col-6 col-lg-3">
+                              <motion.div
+                                 className="sw-card h-100"
+                                 style={{ padding: "18px 20px", background: bg }}
+                                 initial={{ opacity: 0, y: 10 }}
+                                 animate={{ opacity: 1, y: 0 }}
+                              >
+                                 <div style={{ color: colors.textMuted, fontWeight: 600, fontSize: "0.9rem" }}>{label}</div>
+                                 <div className="sw-display" style={{ fontSize: "1.9rem", color: colors.textMain }}>
+                                    {value}
+                                 </div>
+                              </motion.div>
+                           </div>
+                        ))}
+                     </div>
+
+                     <section className="sw-card" style={{ padding: "8px 8px 4px", overflowX: "auto" }}>
+                        <h2 className="sw-section-title" style={{ margin: "14px 16px 6px" }}>
+                           Recent readings
+                        </h2>
+                        <table className="table mb-0 align-middle" style={{ minWidth: 520 }}>
+                           <thead>
+                              <tr style={{ color: colors.textMuted, fontSize: "0.88rem" }}>
+                                 <th scope="col" style={{ fontWeight: 600 }}>Time</th>
+                                 <th scope="col" style={{ fontWeight: 600 }}>Temperature</th>
+                                 <th scope="col" style={{ fontWeight: 600 }}>Humidity</th>
+                                 <th scope="col" style={{ fontWeight: 600 }}>Motion</th>
+                                 <th scope="col" style={{ fontWeight: 600 }}>Light</th>
+                              </tr>
+                           </thead>
+                           <tbody>
+                              {logs.map((log, idx) => (
+                                 <tr key={idx}>
+                                    <td>
+                                       <strong>{time(log.timestamp)}</strong>{" "}
+                                       <span style={{ color: colors.textMuted }}>{day(log.timestamp)}</span>
+                                    </td>
+                                    <td>{log.temperature ?? "—"}°C</td>
+                                    <td>{log.humidity ?? "—"}%</td>
+                                    <td>
+                                       <span
+                                          style={{
+                                             borderRadius: 999,
+                                             padding: "2px 10px",
+                                             fontSize: "0.85rem",
+                                             fontWeight: 700,
+                                             background: log.motion_detected ? "#FFE3A3" : "#F3EFF7",
+                                             color: log.motion_detected ? "#7A5300" : colors.textMuted,
+                                          }}
+                                       >
+                                          {log.motion_detected ? "Detected" : "None"}
+                                       </span>
+                                    </td>
+                                    <td>{ledSwatch(log)}</td>
+                                 </tr>
+                              ))}
+                           </tbody>
+                        </table>
+                     </section>
+                  </>
                )}
             </div>
-         </div>
+         </main>
          <ToastContainer position="top-right" autoClose={3000} theme="colored" />
       </>
    );

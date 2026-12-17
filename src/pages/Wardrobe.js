@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../config";
 
@@ -132,208 +133,182 @@ function Wardrobe() {
       });
    };
 
+   const sections = [
+      { name: "Tops", ref: topsRef },
+      { name: "Bottoms", ref: bottomsRef },
+      { name: "Dresses", ref: dressesRef },
+      { name: "Outerwear", ref: outerwearRef },
+      { name: "Shoes", ref: shoesRef },
+      { name: "Accessories", ref: accessoriesRef },
+   ];
+   const count = selectedItems.length;
+
    return (
       <>
          <Navbar />
-         <div
-            style={{
-               minHeight: "100vh",
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               fontFamily: "'Inter', sans-serif",
-               padding: "3rem 2rem",
-            }}
-         >
-            <div className="container mb-5">
-               <div className="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
-                  <h1
-                     className="fw-bold mb-3 mb-md-0"
-                     style={{ color: colors.primary, fontSize: "2.5rem" }}
-                  >
-                     My Wardrobe 👕
-                  </h1>
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader
+                  title="My wardrobe"
+                  intro={
+                     loaded
+                        ? `${wardrobeData.length} pieces. Tap items to select them, then plan them on your calendar.`
+                        : "Loading your clothes…"
+                  }
+               >
+                  <button className="sw-btn sw-btn-primary" onClick={handleAddToCalendar}>
+                     Plan on calendar{count > 0 && ` (${count})`}
+                  </button>
+                  <button className="sw-btn sw-btn-danger" onClick={handleDeleteClothes}>
+                     Delete{count > 0 && ` (${count})`}
+                  </button>
+               </PageHeader>
 
-                  <motion.button
-                     className="btn px-5 py-3 fw-semibold"
-                     style={{
-                        backgroundColor: colors.primary,
-                        border: "none",
-                        borderRadius: "16px",
-                        color: colors.surface,
-                        fontSize: "1rem",
-                        boxShadow: `0 4px 15px ${colors.shadow}`,
-                     }}
-                     whileHover={{ scale: 1.05, backgroundColor: colors.accent1 }}
-                     transition={{ duration: 0.3 }}
-                     onClick={handleAddToCalendar}
-                  >
-                     Add Selected to Calendar{" "}
-                     {selectedItems.length > 0 && <span>({selectedItems.length})</span>}
-                  </motion.button>
+               <nav className="d-flex flex-wrap gap-2 mb-4" aria-label="Wardrobe sections">
+                  {sections
+                     .filter((sec) => categorized[sec.name].length > 0)
+                     .map((sec) => (
+                        <button key={sec.name} className="sw-chip" onClick={() => scrollToSection(sec.ref)}>
+                           {sec.name}
+                           <span style={{ color: colors.textMuted, marginLeft: 6, fontWeight: 600 }}>
+                              {categorized[sec.name].length}
+                           </span>
+                        </button>
+                     ))}
+               </nav>
 
-                  <motion.button
-                     className="btn px-5 py-3 fw-semibold ms-2"
-                     style={{
-                        backgroundColor: "#ff4d4d",
-                        border: "none",
-                        borderRadius: "16px",
-                        color: "white",
-                        fontSize: "1rem",
-                        boxShadow: "0 4px 15px rgba(255, 0, 0, 0.3)",
-                     }}
-                     whileHover={{ scale: 1.05, backgroundColor: "#e60000" }}
-                     transition={{ duration: 0.3 }}
-                     onClick={handleDeleteClothes}
-                  >
-                     Delete Selected {selectedItems.length > 0 && <span>({selectedItems.length})</span>}
-                  </motion.button>
-               </div>
-
-               <div className="d-flex flex-wrap justify-content-center gap-3 mb-5" style={{ color: "white" }}>
-                  {[
-                     { name: "Tops", ref: topsRef },
-                     { name: "Bottoms", ref: bottomsRef },
-                     { name: "Dresses", ref: dressesRef },
-                     { name: "Outerwear", ref: outerwearRef },
-                     { name: "Shoes", ref: shoesRef },
-                     { name: "Accessories", ref: accessoriesRef },
-                  ].map((cat) => (
-                     <motion.button
-                        key={cat.name}
-                        onClick={() => scrollToSection(cat.ref)}
-                        className="px-4 py-2 fw-semibold"
-                        style={{
-                           backgroundColor: colors.primary,
-                           border: "none",
-                           borderRadius: "25px",
-                           color: "white",
-                           transition: "all 0.3s ease",
-                        }}
-                        whileHover={{ scale: 1.05, backgroundColor: colors.accent1 }}
-                     >
-                        {cat.name}
-                     </motion.button>
-                  ))}
-               </div>
-            </div>
-
-            <div className="container">
                {loaded && wardrobeData.length === 0 && (
-                  <p className="text-center" style={{ color: colors.textMuted, fontSize: "1.1rem" }}>
-                     Your wardrobe is empty. Add clothes from the Add Clothes page to see them here.
-                  </p>
+                  <div className="sw-card text-center p-5">
+                     <h2 className="sw-section-title">Your wardrobe is empty</h2>
+                     <p style={{ color: colors.textMuted, margin: 0 }}>
+                        Capture clothes on the Add clothes page and they'll appear here.
+                     </p>
+                  </div>
                )}
-               {Object.entries(categorized).map(([category, items], i) => {
+
+               {sections.map(({ name: category, ref }, i) => {
+                  const items = categorized[category];
                   if (!items.length) return null;
 
-                  const ref =
-                     category === "Tops"
-                        ? topsRef
-                        : category === "Bottoms"
-                           ? bottomsRef
-                           : category === "Dresses"
-                              ? dressesRef
-                              : category === "Outerwear"
-                                 ? outerwearRef
-                                 : category === "Shoes"
-                                    ? shoesRef
-                                    : accessoriesRef;
-
                   return (
-                     <motion.div
+                     <motion.section
                         key={category}
                         ref={ref}
                         className="mb-5"
-                        initial={{ opacity: 0, y: 30 }}
+                        style={{ scrollMarginTop: 110 }}
+                        initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 + i * 0.1 }}
+                        transition={{ delay: 0.05 + i * 0.05 }}
                      >
-                        <h2
-                           className="fw-bold mb-4"
-                           style={{ color: colors.primary, fontSize: "1.8rem", textAlign: "left" }}
-                        >
-                           {category}
-                        </h2>
+                        <h2 className="sw-section-title">{category}</h2>
 
                         <div
                            className="d-grid"
-                           style={{ gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "30px" }}
+                           style={{ gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "20px" }}
                         >
                            {items.map((item) => {
                               const uniqueKey = item.image_path;
                               const isSelected = selectedItems.includes(uniqueKey);
 
                               return (
-                                 <motion.div
+                                 <button
                                     key={uniqueKey}
+                                    type="button"
                                     onClick={(e) => handleSelect(uniqueKey, e)}
-                                    className="p-3 rounded-4"
+                                    aria-pressed={isSelected}
+                                    className="sw-card text-start"
                                     style={{
-                                       backgroundColor: "white",
-                                       boxShadow: isSelected
-                                          ? "0 8px 24px rgba(0,172,193,0.35)"
-                                          : "0 8px 20px rgba(0,0,0,0.1)",
+                                       display: "flex",
+                                       flexDirection: "column",
+                                       justifyContent: "flex-start",
+                                       padding: "12px 12px 16px",
                                        cursor: "pointer",
-                                       transform: isSelected ? "scale(1.03)" : "scale(1)",
-                                       transition: "all 0.3s ease",
                                        position: "relative",
+                                       borderColor: isSelected ? colors.primary : colors.border,
+                                       boxShadow: isSelected
+                                          ? `0 0 0 3px ${colors.primary}33, 0 12px 28px rgba(91,56,140,0.18)`
+                                          : undefined,
+                                       transition: "box-shadow 0.15s ease, border-color 0.15s ease",
                                     }}
-                                    whileHover={{ scale: 1.02 }}
                                  >
-                                    <div
+                                    <span
+                                       aria-hidden="true"
                                        style={{
                                           position: "absolute",
-                                          top: "14px",
-                                          right: "18px",
-                                          width: "20px",
-                                          height: "20px",
+                                          top: 20,
+                                          right: 20,
+                                          width: 24,
+                                          height: 24,
                                           borderRadius: "50%",
-                                          border: "2px solid rgba(0,0,0,0.6)",
-                                          backgroundColor: isSelected ? colors.primary : "transparent",
-                                          transition: "background-color 0.3s ease",
+                                          display: "grid",
+                                          placeItems: "center",
+                                          fontSize: 14,
+                                          fontWeight: 800,
+                                          color: "#fff",
+                                          border: isSelected ? "none" : "2px solid #CDBFE0",
+                                          background: isSelected ? colors.primary : "rgba(255,255,255,0.9)",
                                        }}
-                                    ></div>
+                                    >
+                                       {isSelected ? "✓" : ""}
+                                    </span>
 
-                                    <motion.img
+                                    <img
                                        src={item.image_path}
                                        alt={item.type}
-                                       className="img-fluid rounded-4 mb-3"
                                        style={{
                                           width: "100%",
-                                          height: "200px",
+                                          height: "190px",
                                           objectFit: "contain",
-                                          backgroundColor: "#f8f9fa",
-                                          borderRadius: "12px",
-                                          padding: "10px",
+                                          background: "#FBF7FD",
+                                          borderRadius: "16px",
+                                          padding: "14px",
+                                          marginBottom: "12px",
+                                          display: "block",
                                        }}
                                     />
 
-                                    <h5
-                                       className="fw-bold mb-2"
-                                       style={{ color: colors.primary, textTransform: "capitalize" }}
+                                    <h3
+                                       style={{
+                                          color: colors.textMain,
+                                          fontSize: "1.1rem",
+                                          margin: "0 4px 4px",
+                                          textTransform: "capitalize",
+                                       }}
                                     >
-                                       {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
-                                    </h5>
-                                    <p
-                                       className="mb-1"
-                                       style={{ color: "#555", textTransform: "capitalize" }}
-                                    >
+                                       {item.type}
+                                    </h3>
+                                    <p style={{ color: colors.textMuted, margin: "0 4px 10px", textTransform: "capitalize" }}>
                                        {`${item.colour} ${item.material}`}
                                     </p>
-                                    <p
-                                       className="mb-0"
-                                       style={{ fontSize: "0.9rem", color: "#888" }}
-                                    >
-                                       Date Added: {formatDate(item.date_added)}
-                                    </p>
-                                 </motion.div>
+                                    <div className="d-flex flex-wrap gap-2 align-items-center" style={{ margin: "0 4px" }}>
+                                       {item.style && (
+                                          <span
+                                             style={{
+                                                background: colors.accent2,
+                                                color: colors.accent1,
+                                                borderRadius: 999,
+                                                padding: "2px 10px",
+                                                fontSize: "0.8rem",
+                                                fontWeight: 700,
+                                                textTransform: "capitalize",
+                                             }}
+                                          >
+                                             {item.style}
+                                          </span>
+                                       )}
+                                       <span style={{ fontSize: "0.82rem", color: colors.textMuted }}>
+                                          Added {formatDate(item.date_added)}
+                                       </span>
+                                    </div>
+                                 </button>
                               );
                            })}
                         </div>
-                     </motion.div>
+                     </motion.section>
                   );
                })}
             </div>
-         </div>
+         </main>
       </>
    );
 }

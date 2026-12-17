@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { PI_URL, DEMO_MODE } from "../config";
@@ -107,214 +108,113 @@ function AddClothes() {
       ];
    };
 
+   const panelTitle = { fontSize: "1.15rem", margin: "0 0 12px", color: colors.textMain };
+
    return (
       <>
          <Navbar />
-         <div
-            style={{
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               minHeight: "100vh",
-               padding: "2rem 1rem",
-               color: colors.black,
-               display: "flex",
-               flexDirection: "column",
-               alignItems: "center",
-            }}
-         >
-            
-            <div
-               style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  gap: "1rem",
-                  textAlign: "center",
-                  marginBottom: "2rem",
-               }}
-            >
-               <h1
-                  style={{
-                     color: colors.primary,
-                     fontSize: "2.3rem",
-                     margin: 0,
-                  }}
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader
+                  title="Add clothes"
+                  intro="Hang a piece in front of the wardrobe camera and capture it. It's photographed, its background removed, and it's sorted into your wardrobe."
                >
-                  Smart Wardrobe Controller
-               </h1>
+                  <button className="sw-btn sw-btn-primary" onClick={captureImage}>
+                     Capture clothing
+                  </button>
+               </PageHeader>
 
-               <button
-                  onClick={captureImage}
-                  style={{
-                     backgroundColor: colors.primary,
-                     color: "white",
-                     border: "none",
-                     borderRadius: "12px",
-                     padding: "12px 28px",
-                     fontWeight: "600",
-                     cursor: "pointer",
-                     boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
-                     transition: "all 0.3s ease",
-                  }}
-                  onMouseOver={(e) =>
-                     (e.currentTarget.style.backgroundColor = colors.accent1)
-                  }
-                  onMouseOut={(e) =>
-                     (e.currentTarget.style.backgroundColor = colors.primary)
-                  }
-               >
-                  📸 Capture Clothing
-               </button>
-            </div>
+               <div className="row g-4">
+                  <div className="col-lg-8">
+                     <section className="sw-card" style={{ padding: 14 }} aria-label="Wardrobe camera">
+                        <img
+                           src={DEMO_MODE ? demoCameraFeed : `${PI_URL}/video_feed`}
+                           alt="Live view from the wardrobe camera"
+                           style={{
+                              width: "100%",
+                              aspectRatio: "4 / 3",
+                              borderRadius: 16,
+                              backgroundColor: "#1B1527",
+                              objectFit: "cover",
+                              display: "block",
+                           }}
+                        />
+                        {(DEMO_MODE || message) && (
+                           <p style={{ margin: "12px 6px 2px", color: colors.textMuted, fontSize: "0.92rem" }}>
+                              {message
+                                 ? message
+                                 : "No Raspberry Pi is connected, so the camera, LED strip and DHT sensor are simulated."}
+                           </p>
+                        )}
+                     </section>
+                  </div>
 
-            
-            <div
-               style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginBottom: "1.5rem",
-                  width: "100%",
-               }}
-            >
-               <img
-                  src={DEMO_MODE ? demoCameraFeed : `${PI_URL}/video_feed`}
-                  alt="Live Feed"
-                  style={{
-                     width: "100%",
-                     maxWidth: "640px",
-                     height: "auto",
-                     aspectRatio: "4 / 3",
-                     borderRadius: "15px",
-                     boxShadow: "0 6px 20px rgba(0,0,0,0.15)",
-                     backgroundColor: "#000",
-                     objectFit: "cover",
-                  }}
-               />
-            </div>
+                  <div className="col-lg-4 d-flex flex-column gap-4">
+                     <section className="sw-card" style={{ padding: 22 }}>
+                        <h2 style={panelTitle}>Inside the wardrobe</h2>
+                        <div className="d-flex gap-3">
+                           {[
+                              ["Temperature", humidityData.temperature, "°C", "#FDEEF4"],
+                              ["Humidity", humidityData.humidity, "%", "#E9F7F1"],
+                           ].map(([label, value, unit, bg]) => (
+                              <div key={label} style={{ flex: 1, background: bg, borderRadius: 16, padding: "12px 14px" }}>
+                                 <div style={{ color: colors.textMuted, fontSize: "0.85rem", fontWeight: 600 }}>{label}</div>
+                                 <div className="sw-display" style={{ fontSize: "1.8rem", color: colors.textMain }}>
+                                    {value ?? "—"}
+                                    <span style={{ fontSize: "1rem", marginLeft: 2 }}>{unit}</span>
+                                 </div>
+                              </div>
+                           ))}
+                        </div>
+                     </section>
 
-            {DEMO_MODE && (
-               <p style={{ marginTop: "0.25rem", color: colors.textMuted, fontSize: "0.9rem", textAlign: "center", maxWidth: 560 }}>
-                  Demo mode: no Raspberry Pi is connected, so the camera, LED strip and DHT sensor are simulated.
-               </p>
-            )}
-            <p style={{ marginTop: "0.5rem", fontWeight: "500" }}>{message}</p>
-
-            
-            <div
-               style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  justifyContent: "center",
-                  gap: "1.5rem",
-                  width: "100%",
-                  maxWidth: "900px",
-                  marginTop: "2rem",
-               }}
-            >
-               
-               <div
-                  style={{
-                     backgroundColor: colors.white,
-                     borderRadius: "12px",
-                     padding: "1.2rem",
-                     flex: "1 1 300px",
-                     textAlign: "center",
-                     boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
-                  }}
-               >
-                  <h3 style={{ color: colors.primary, marginBottom: "0.5rem" }}>
-                     🌡 Environment
-                  </h3>
-                  <p style={{ margin: 0 }}>
-                     Humidity: {humidityData.humidity ?? "—"}%
-                  </p>
-                  <p style={{ margin: 0 }}>
-                     Temperature: {humidityData.temperature ?? "—"}°C
-                  </p>
-               </div>
-
-               
-               <div
-                  style={{
-                     backgroundColor: colors.white,
-                     borderRadius: "12px",
-                     padding: "1.2rem",
-                     flex: "1 1 300px",
-                     textAlign: "center",
-                     boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
-                  }}
-               >
-                  <h3 style={{ color: colors.primary, marginBottom: "0.5rem" }}>
-                     💡 LED Control
-                  </h3>
-                  <div
-                     aria-hidden="true"
-                     style={{
-                        width: 56,
-                        height: 56,
-                        borderRadius: "50%",
-                        margin: "0 auto 1rem",
-                        background: color,
-                        opacity: 0.25 + brightness * 0.75,
-                        boxShadow: `0 0 ${10 + brightness * 30}px ${color}`,
-                        border: "2px solid rgba(0,0,0,0.08)",
-                        transition: "all 0.2s ease",
-                     }}
-                  />
-                  <input
-                     type="color"
-                     value={color}
-                     onChange={(e) => setLed(e.target.value)}
-                     style={{
-                        marginBottom: "1rem",
-                        width: "60%",
-                        height: "40px",
-                        border: "none",
-                        cursor: "pointer",
-                        borderRadius: "8px",
-                     }}
-                  />
-                  <input
-                     type="range"
-                     min="0"
-                     max="1"
-                     step="0.05"
-                     value={brightness}
-                     onChange={(e) => setLed(color, parseFloat(e.target.value))}
-                     style={{ width: "100%" }}
-                  />
+                     <section className="sw-card" style={{ padding: 22 }}>
+                        <h2 style={panelTitle}>Wardrobe light</h2>
+                        <div className="d-flex align-items-center gap-3 mb-3">
+                           <div
+                              aria-hidden="true"
+                              style={{
+                                 width: 52,
+                                 height: 52,
+                                 flexShrink: 0,
+                                 borderRadius: "50%",
+                                 background: color,
+                                 opacity: 0.25 + brightness * 0.75,
+                                 boxShadow: `0 0 ${10 + brightness * 26}px ${color}`,
+                                 border: "2px solid #E2D6F0",
+                                 transition: "all 0.2s ease",
+                              }}
+                           />
+                           <label className="d-flex align-items-center gap-2" style={{ fontWeight: 600, cursor: "pointer" }}>
+                              <input
+                                 type="color"
+                                 value={color}
+                                 onChange={(e) => setLed(e.target.value)}
+                                 style={{ width: 44, height: 36, border: "none", background: "none", cursor: "pointer" }}
+                              />
+                              Colour
+                           </label>
+                        </div>
+                        <label htmlFor="led-brightness" style={{ fontWeight: 600, fontSize: "0.92rem" }}>
+                           Brightness {Math.round(brightness * 100)}%
+                        </label>
+                        <input
+                           id="led-brightness"
+                           type="range"
+                           min="0"
+                           max="1"
+                           step="0.05"
+                           value={brightness}
+                           onChange={(e) => setLed(color, parseFloat(e.target.value))}
+                           style={{ width: "100%" }}
+                        />
+                     </section>
+                  </div>
                </div>
             </div>
-         </div>
+         </main>
 
-         {/* Toasts */}
-         <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            pauseOnHover
-            theme="colored"
-         />
-
-         
-         <style>
-            {`
-              @media (max-width: 768px) {
-                h1 {
-                  font-size: 1.8rem !important;
-                }
-                button {
-                  width: 100%;
-                  max-width: 320px;
-                }
-                img {
-                  max-width: 100% !important;
-                }
-              }
-            `}
-         </style>
+         <ToastContainer position="top-right" autoClose={3000} newestOnTop={false} closeOnClick pauseOnHover theme="colored" />
       </>
    );
 }

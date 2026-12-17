@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { API_URL } from "../config";
 
 function Outfits() {
@@ -31,198 +32,104 @@ function Outfits() {
    return (
       <>
          <Navbar />
-         <div
-            style={{
-               minHeight: "100vh",
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               fontFamily: "'Inter', sans-serif",
-               padding: "3rem 2rem",
-            }}
-         >
-            <div className="container">
-               <motion.h1
-                  className="fw-bold mb-5"
-                  style={{
-                     color: colors.primary,
-                     fontSize: "2.3rem",
-                     textAlign: "left",
-                  }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader
+                  title="Outfit ideas"
+                  intro="Combinations from your wardrobe, grouped by style, with shoes and an accessory to finish the look."
                >
-                  Outfit Suggestions 👕
-               </motion.h1>
-
-               <button
-                  onClick={fetchOutfits}
-                  style={{
-                     backgroundColor: colors.primary,
-                     color: "white",
-                     border: "none",
-                     borderRadius: "8px",
-                     padding: "10px 20px",
-                     fontWeight: "bold",
-                     cursor: "pointer",
-                     marginBottom: "2rem",
-                  }}
-               >
-                  🔁 Refresh Outfits
-               </button>
+                  <button className="sw-btn sw-btn-primary" onClick={fetchOutfits}>
+                     Shuffle outfits
+                  </button>
+               </PageHeader>
 
                {Object.entries(outfitSuggestions).map(([style, data], i) => (
                   <motion.div
                      key={style}
                      className="mb-5"
-                     initial={{ opacity: 0, y: 40 }}
+                     initial={{ opacity: 0, y: 16 }}
                      animate={{ opacity: 1, y: 0 }}
-                     transition={{ delay: i * 0.1 }}
+                     transition={{ delay: i * 0.06 }}
                   >
-                     <h2
-                        className="fw-bold mb-4"
-                        style={{
-                           color: colors.primary,
-                           fontSize: "1.7rem",
-                           textAlign: "left",
-                        }}
-                     >
-                        {capitalizeWords(style)} Wear
-                     </h2>
+                     <h2 className="sw-section-title">{capitalizeWords(style)}</h2>
 
                      {/* Core Outfits (Top + Bottom or Dress) */}
                      {data.core_outfits?.length > 0 && (
-                        <div className="mb-4">
-                           <h4 style={{ color: colors.primary, marginBottom: "1rem" }}>
-                              Core Outfits
-                           </h4>
-                           <div
-                              className="d-grid"
-                              style={{
-                                 gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-                                 gap: "35px",
-                              }}
-                           >
-                              {data.core_outfits.map((pair, index) => {
-                                 // pair may be legacy array [top, bottom] or new object {items, suggested_shoes, suggested_accessories}
-                                 const isObject = pair && !Array.isArray(pair) && pair.items;
-                                 const items = isObject ? pair.items : pair;
-                                 const shoes = isObject ? (pair.suggested_shoes ? (Array.isArray(pair.suggested_shoes) ? pair.suggested_shoes[0] : pair.suggested_shoe) : pair.suggested_shoe) : null;
-                                 const accessories = isObject ? (pair.suggested_accessories ? (Array.isArray(pair.suggested_accessories) ? pair.suggested_accessories[0] : pair.suggested_accessory) : pair.suggested_accessory) : null;
+                        <div
+                           className="d-grid"
+                           style={{ gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "22px" }}
+                        >
+                           {data.core_outfits.map((pair, index) => {
+                              // pair may be legacy array [top, bottom] or new object {items, suggested_shoes, suggested_accessories}
+                              const isObject = pair && !Array.isArray(pair) && pair.items;
+                              const items = isObject ? pair.items : pair;
+                              const shoes = isObject ? (pair.suggested_shoes ? (Array.isArray(pair.suggested_shoes) ? pair.suggested_shoes[0] : pair.suggested_shoe) : pair.suggested_shoe) : null;
+                              const accessories = isObject ? (pair.suggested_accessories ? (Array.isArray(pair.suggested_accessories) ? pair.suggested_accessories[0] : pair.suggested_accessory) : pair.suggested_accessory) : null;
+                              const pieces = items.filter(Boolean);
+                              const extras = [shoes, accessories].filter(Boolean);
 
-                                 return (
-                                    <motion.div
-                                       key={index}
-                                       className="p-4 rounded-4"
-                                       style={{
-                                          backgroundColor: "white",
-                                          boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
-                                          border: "1px solid rgba(0,0,0,0.1)",
-                                          transition: "all 0.3s ease",
-                                          cursor: "default",
-                                       }}
-                                       whileHover={{ scale: 1.04 }}
+                              return (
+                                 <article key={index} className="sw-card" style={{ padding: 16 }}>
+                                    <div
+                                       className="d-flex"
+                                       style={{ gap: 10, background: "#FBF7FD", borderRadius: 18, padding: 12 }}
                                     >
+                                       {pieces.map((item, j) => (
+                                          <img
+                                             key={j}
+                                             src={item.image_path}
+                                             alt={item.type}
+                                             style={{ flex: 1, minWidth: 0, height: 200, objectFit: "contain" }}
+                                          />
+                                       ))}
+                                    </div>
+
+                                    <h3 style={{ fontSize: "1.1rem", margin: "14px 4px 2px", color: colors.textMain }}>
+                                       {pieces.map((i) => capitalizeWords(i.type)).join(" + ")}
+                                    </h3>
+                                    <p style={{ color: colors.textMuted, margin: "0 4px", fontSize: "0.92rem" }}>
+                                       {pieces.map((i) => capitalizeWords(i.colour)).join(" / ")}
+                                    </p>
+
+                                    {extras.length > 0 && (
                                        <div
-                                          className="d-flex justify-content-center align-items-center"
-                                          style={{
-                                             minHeight: "250px",
-                                             gap: "10px",
-                                          }}
+                                          className="d-flex flex-wrap gap-2"
+                                          style={{ borderTop: `1px dashed ${colors.border}`, marginTop: 14, paddingTop: 12 }}
                                        >
-                                          {items.map(
-                                             (item, j) =>
-                                                item && (
-                                                   <img
-                                                      key={j}
-                                                      src={item.image_path}
-                                                      alt={item.type}
-                                                      className="img-fluid rounded-4"
-                                                      style={{
-                                                         width: items[1] ? "48%" : "85%",
-                                                         height: "220px",
-                                                         objectFit: "contain",
-                                                         backgroundColor: "#f8f9fa",
-                                                         borderRadius: "12px",
-                                                         padding: "10px",
-                                                         transition: "transform 0.3s ease",
-                                                      }}
-                                                   />
-                                                )
-                                          )}
-                                       </div>
-
-                                       <div
-                                          style={{
-                                             textAlign: "center",
-                                             marginTop: "18px",
-                                          }}
-                                       >
-                                          <h5
-                                             className="fw-bold mb-2"
-                                             style={{
-                                                color: colors.primary,
-                                                fontSize: "1.1rem",
-                                             }}
-                                          >
-                                             {items
-                                                .filter(Boolean)
-                                                .map((i) => capitalizeWords(i.type))
-                                                .join(" & ")}
-                                          </h5>
-                                          <p
-                                             className="text-muted mb-0"
-                                             style={{ fontSize: "0.95rem" }}
-                                          >
-                                             {items
-                                                .filter(Boolean)
-                                                .map((i) => capitalizeWords(i.colour))
-                                                .join(" / ")}
-                                          </p>
-                                       </div>
-
-                                       {/* Shoe Suggestions */}
-                                       {shoes && (
-                                          <div style={{ marginTop: 16 }}>
-                                             <h6 style={{ color: colors.primary, marginBottom: 8 }}>Recommended Shoe</h6>
-                                             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                                                <div style={{ width: 140, textAlign: "center" }}>
-                                                   <img src={shoes.image_path} alt={shoes.type} style={{ width: 140, height: 110, objectFit: "contain", borderRadius: 8, background: "#f8f9fa" }} />
-                                                   <div style={{ fontSize: "0.95rem", fontWeight: 600, color: colors.primary }}>{capitalizeWords(shoes.type)}</div>
-                                                   <div style={{ fontSize: "0.85rem", color: "#666" }}>{capitalizeWords(shoes.colour)}</div>
-                                                </div>
+                                          {extras.map((x, k) => (
+                                             <div
+                                                key={k}
+                                                className="d-flex align-items-center gap-2"
+                                                style={{ background: colors.accent2, borderRadius: 14, padding: "6px 12px 6px 6px" }}
+                                                title={k === 0 && shoes ? "Suggested shoes" : "Suggested accessory"}
+                                             >
+                                                <img
+                                                   src={x.image_path}
+                                                   alt=""
+                                                   style={{ width: 40, height: 40, objectFit: "contain", background: "#fff", borderRadius: 10 }}
+                                                />
+                                                <span style={{ fontSize: "0.85rem", fontWeight: 700, color: colors.accent1 }}>
+                                                   {capitalizeWords(`${x.colour} ${x.type}`)}
+                                                </span>
                                              </div>
-                                          </div>
-                                       )}
-
-                                       {/* Accessory Suggestion */}
-                                       {accessories && (
-                                          <div style={{ marginTop: 12 }}>
-                                             <h6 style={{ color: colors.primary, marginBottom: 8 }}>Recommended Accessory</h6>
-                                             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                                                <div style={{ width: 120, textAlign: "center" }}>
-                                                   <img src={accessories.image_path} alt={accessories.type} style={{ width: 120, height: 100, objectFit: "contain", borderRadius: 8, background: "#f8f9fa" }} />
-                                                   <div style={{ fontSize: "0.9rem", fontWeight: 600, color: colors.primary }}>{capitalizeWords(accessories.type)}</div>
-                                                   <div style={{ fontSize: "0.8rem", color: "#666" }}>{capitalizeWords(accessories.colour)}</div>
-                                                </div>
-                                             </div>
-                                          </div>
-                                       )}
-                                    </motion.div>
-                                 );
-                              })}
-                           </div>
+                                          ))}
+                                       </div>
+                                    )}
+                                 </article>
+                              );
+                           })}
                         </div>
                      )}
-                     {/* Fallback message if no core outfits */}
+
                      {!data.core_outfits?.length && (
-                        <p className="text-muted text-center">
-                           No suggestions for this style yet — add more items!
+                        <p style={{ color: colors.textMuted }}>
+                           No {style.toLowerCase()} outfits yet. Add a matching top and bottom, or a dress, to see one here.
                         </p>
                      )}
-
                   </motion.div>
                ))}
             </div>
-         </div>
+         </main>
       </>
    );
 }

@@ -4,6 +4,7 @@ import { format, parse, startOfWeek, getDay, isSameDay } from "date-fns";
 import enGB from "date-fns/locale/en-GB";
 import Modal from "react-modal";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { colors } from "../styles/theme";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -325,7 +326,7 @@ function CalendarPage() {
             style={
                event.image
                   ? { backgroundImage: `url(${event.image})` }
-                  : { backgroundColor: "#e2e8f0" }
+                  : { backgroundColor: "#ECE3F3" }
             }
          />
          <span className="week-event-title">{event.title}</span>
@@ -345,68 +346,44 @@ function CalendarPage() {
       <>
          <Navbar />
 
-         <div
-            style={{
-               background: "linear-gradient(135deg, #f3f7fa, #e0edf4)",
-               minHeight: "100vh",
-               padding: "40px 24px",
-            }}
-         >
-            <h1
-               style={{
-                  color: colors.primary,
-                  textAlign: "center",
-                  fontSize: "2.6rem",
-                  marginBottom: "24px",
-                  letterSpacing: "0.03em",
-               }}
+         <main className="sw-page">
+            <div className="sw-page-inner">
+            <PageHeader
+               title="Outfit calendar"
+               intro={
+                  API_DEMO
+                     ? "Click any day to plan an outfit. In demo mode, plans are kept in this browser session."
+                     : googleConnected
+                        ? "Click any day to plan an outfit. Plans are saved to your Google Calendar."
+                        : "Connect your Google account, then click any day to plan an outfit."
+               }
             >
-               Outfit Calendar
-            </h1>
-
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-               {API_DEMO && (
-                  <p style={{ color: "#64748b", fontSize: "0.9rem", marginBottom: "12px" }}>
-                     Click any day to plan an outfit. In demo mode, plans are kept in this browser session.
-                  </p>
-               )}
-               <button
-                  onClick={connectGoogle}
-                  style={{
-                     padding: "12px 24px",
-                     background: colors.primary,
-                     color: "#fff",
-                     border: "none",
-                     borderRadius: "999px",
-                     fontSize: "1rem",
-                     cursor: "pointer",
-                     fontWeight: "600",
-                     boxShadow: "0 8px 20px rgba(0,0,0,0.18)",
-                  }}
-               >
-                  {googleConnected ? "Reconnect Google Calendar" : "Connect Google Calendar"}
-               </button>
-               {googleConnected === false && !API_DEMO && (
-                  <p style={{ color: "#64748b", fontSize: "0.9rem", marginTop: "10px" }}>
-                     Connect your Google account to see and plan outfits in your calendar.
-                  </p>
-               )}
                {googleConnected && (
-                  <p style={{ color: "#15803d", fontSize: "0.9rem", marginTop: "10px" }}>
-                     ✓ Connected to Google Calendar
-                  </p>
+                  <span
+                     className="d-inline-flex align-items-center"
+                     style={{
+                        background: colors.mint,
+                        color: "#2F6F58",
+                        borderRadius: 999,
+                        padding: "0.5rem 1rem",
+                        fontWeight: 700,
+                        fontSize: "0.9rem",
+                     }}
+                  >
+                     ✓ Google Calendar connected
+                  </span>
                )}
-            </div>
+               <button className={`sw-btn ${googleConnected ? "sw-btn-soft" : "sw-btn-primary"}`} onClick={connectGoogle}>
+                  {googleConnected ? "Reconnect" : "Connect Google Calendar"}
+               </button>
+            </PageHeader>
 
             <div
+               className="sw-card sw-calendar"
                style={{
                   height: "75vh",
-                  maxWidth: "1200px",
-                  margin: "0 auto",
-                  background: "#fff",
-                  borderRadius: "24px",
-                  padding: "20px",
-                  boxShadow: "0 18px 40px rgba(15, 23, 42, 0.18)",
+                  minHeight: 560,
+                  padding: "18px",
                   position: "relative",
                }}
             >
@@ -422,10 +399,11 @@ function CalendarPage() {
                         zIndex: 5,
                         pointerEvents: "none",
                         fontSize: "1rem",
-                        color: "#64748b",
+                        color: colors.textMuted,
+                        borderRadius: 22,
                      }}
                   >
-                     Loading events from Google Calendar…
+                     Loading your planned outfits…
                   </div>
                )}
 
@@ -452,7 +430,7 @@ function CalendarPage() {
                ariaHideApp={false}
                style={{
                   overlay: {
-                     backgroundColor: "rgba(15, 23, 42, 0.75)",
+                     backgroundColor: "rgba(51, 38, 74, 0.75)",
                      zIndex: 9999,
                   },
                   content: {
@@ -464,8 +442,8 @@ function CalendarPage() {
                      height: "90vh",
                      borderRadius: "24px",
                      padding: "26px 28px 24px 28px",
-                     background: "#f4f7fb",
-                     boxShadow: "0 18px 45px rgba(15,23,42,0.55)",
+                     background: "#F6F1FB",
+                     boxShadow: "0 18px 45px rgba(51,38,74,0.55)",
                      border: "none",
                      overflow: "hidden",
                      display: "flex",
@@ -479,13 +457,13 @@ function CalendarPage() {
                      position: "absolute",
                      top: "18px",
                      right: "26px",
-                     background: "rgba(15,23,42,0.08)",
+                     background: "rgba(51,38,74,0.08)",
                      border: "none",
                      borderRadius: "999px",
                      width: "32px",
                      height: "32px",
                      fontSize: "1.2rem",
-                     color: "#0f172a",
+                     color: "#33264A",
                      cursor: "pointer",
                      display: "flex",
                      alignItems: "center",
@@ -520,7 +498,7 @@ function CalendarPage() {
                      <p
                         style={{
                            margin: "4px 0 0",
-                           color: "#475569",
+                           color: "#5E5270",
                            fontSize: "0.95rem",
                         }}
                      >
@@ -539,8 +517,8 @@ function CalendarPage() {
                            padding: "8px 14px",
                            borderRadius: "999px",
                            border: "none",
-                           background: "#e2e8f0",
-                           color: "#0f172a",
+                           background: "#ECE3F3",
+                           color: "#33264A",
                            cursor: "pointer",
                            fontSize: "0.85rem",
                            fontWeight: 500,
@@ -589,7 +567,7 @@ function CalendarPage() {
                                        borderRadius: "18px",
                                        background: "#ffffff",
                                        overflow: "hidden",
-                                       boxShadow: "0 8px 20px rgba(15,23,42,0.12)",
+                                       boxShadow: "0 8px 20px rgba(51,38,74,0.12)",
                                        transition:
                                           "transform 0.22s ease, box-shadow 0.22s",
                                     }}
@@ -597,13 +575,13 @@ function CalendarPage() {
                                        e.currentTarget.style.transform =
                                           "translateY(-4px)";
                                        e.currentTarget.style.boxShadow =
-                                          "0 16px 32px rgba(15,23,42,0.22)";
+                                          "0 16px 32px rgba(51,38,74,0.22)";
                                     }}
                                     onMouseOut={(e) => {
                                        e.currentTarget.style.transform =
                                           "translateY(0)";
                                        e.currentTarget.style.boxShadow =
-                                          "0 8px 20px rgba(15,23,42,0.12)";
+                                          "0 8px 20px rgba(51,38,74,0.12)";
                                     }}
                                     onClick={() => {
                                        setSelectedItem(item);
@@ -644,7 +622,7 @@ function CalendarPage() {
                                        </p>
                                        <small
                                           style={{
-                                             color: "#64748b",
+                                             color: "#7B6F8C",
                                              fontSize: "0.8rem",
                                           }}
                                        >
@@ -677,7 +655,7 @@ function CalendarPage() {
                               background: "#ffffff",
                               borderRadius: "18px",
                               padding: "14px",
-                              boxShadow: "0 10px 24px rgba(15,23,42,0.16)",
+                              boxShadow: "0 10px 24px rgba(51,38,74,0.16)",
                               display: "flex",
                               flexDirection: "column",
                               gap: "10px",
@@ -687,7 +665,7 @@ function CalendarPage() {
                               style={{
                                  borderRadius: "14px",
                                  overflow: "hidden",
-                                 background: "#e2e8f0",
+                                 background: "#ECE3F3",
                                  flex: 1,
                                  minHeight: "200px",
                               }}
@@ -707,7 +685,7 @@ function CalendarPage() {
                                  style={{
                                     margin: "6px 0 2px",
                                     fontWeight: 600,
-                                    color: "#0f172a",
+                                    color: "#33264A",
                                  }}
                               >
                                  {selectedItem.type}
@@ -716,7 +694,7 @@ function CalendarPage() {
                                  style={{
                                     margin: 0,
                                     fontSize: "0.9rem",
-                                    color: "#64748b",
+                                    color: "#7B6F8C",
                                  }}
                               >
                                  {selectedItem.colour}, {selectedItem.material}
@@ -729,7 +707,7 @@ function CalendarPage() {
                               background: "#ffffff",
                               borderRadius: "18px",
                               padding: "16px 18px",
-                              boxShadow: "0 10px 24px rgba(15,23,42,0.18)",
+                              boxShadow: "0 10px 24px rgba(51,38,74,0.18)",
                               display: "flex",
                               flexDirection: "column",
                               gap: "16px",
@@ -742,7 +720,7 @@ function CalendarPage() {
                                     display: "block",
                                     fontSize: "0.85rem",
                                     fontWeight: 600,
-                                    color: "#0f172a",
+                                    color: "#33264A",
                                     marginBottom: "4px",
                                  }}
                               >
@@ -757,11 +735,11 @@ function CalendarPage() {
                                     width: "100%",
                                     padding: "8px 10px",
                                     borderRadius: "999px",
-                                    border: "1px solid #cbd5f0",
+                                    border: "1px solid #DCCFEE",
                                     outline: "none",
                                     fontSize: "0.9rem",
-                                    color: "#0f172a",
-                                    background: "#f8fafc",
+                                    color: "#33264A",
+                                    background: "#FBF8FD",
                                  }}
                               />
                            </div>
@@ -771,7 +749,7 @@ function CalendarPage() {
                                  style={{
                                     margin: "4px 0 6px",
                                     fontSize: "1.1rem",
-                                    color: "#0f172a",
+                                    color: "#33264A",
                                  }}
                               >
                                  Choose time
@@ -780,7 +758,7 @@ function CalendarPage() {
                                  style={{
                                     margin: 0,
                                     fontSize: "0.85rem",
-                                    color: "#64748b",
+                                    color: "#7B6F8C",
                                  }}
                               >
                                  24-hour time • scroll or tap to select
@@ -870,7 +848,7 @@ function CalendarPage() {
                               style={{
                                  marginTop: "6px",
                                  paddingTop: "8px",
-                                 borderTop: "1px solid #e2e8f0",
+                                 borderTop: "1px solid #ECE3F3",
                                  display: "flex",
                                  justifyContent: "space-between",
                                  alignItems: "center",
@@ -882,7 +860,7 @@ function CalendarPage() {
                                     style={{
                                        margin: 0,
                                        fontSize: "0.9rem",
-                                       color: "#0f172a",
+                                       color: "#33264A",
                                        fontWeight: 500,
                                     }}
                                  >
@@ -901,7 +879,7 @@ function CalendarPage() {
                                     style={{
                                        margin: "2px 0 0",
                                        fontSize: "0.8rem",
-                                       color: "#64748b",
+                                       color: "#7B6F8C",
                                     }}
                                  >
                                     {API_DEMO
@@ -921,7 +899,7 @@ function CalendarPage() {
                                     fontWeight: 600,
                                     fontSize: "0.95rem",
                                     cursor: "pointer",
-                                    boxShadow: "0 10px 22px rgba(56,189,248,0.42)",
+                                    boxShadow: "0 10px 22px rgba(108,74,182,0.28)",
                                  }}
                               >
                                  Save outfit
@@ -932,7 +910,8 @@ function CalendarPage() {
                   )}
                </div>
             </Modal>
-         </div>
+            </div>
+         </main>
       </>
    );
 }

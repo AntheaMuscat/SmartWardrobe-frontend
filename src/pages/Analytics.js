@@ -13,6 +13,7 @@ import {
 } from "chart.js";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import { colors } from "../styles/theme";
 import { API_URL } from "../config";
 
@@ -26,6 +27,8 @@ ChartJS.register(
    BarController,
    PieController
 );
+ChartJS.defaults.font.family = '"Nunito Sans", system-ui, sans-serif';
+ChartJS.defaults.color = "#7B6F8C";
 
 function Analytics() {
    const [data, setData] = useState(null);
@@ -49,18 +52,14 @@ function Analytics() {
       return (
          <>
             <Navbar />
-            <div
-               style={{
-                  minHeight: "100vh",
-                  background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-                  padding: "3rem 2rem",
-                  textAlign: "center",
-                  color: colors.primary,
-                  fontSize: "1.1rem",
-               }}
-            >
-               {error ? `${error}.` : "Loading analytics…"}
-            </div>
+            <main className="sw-page">
+               <div className="sw-page-inner">
+                  <PageHeader title="Analytics" intro="What you wear most, based on the outfits in your calendar." />
+                  <div className="sw-card p-4" style={{ color: error ? colors.textMain : colors.textMuted }}>
+                     {error ? `${error}.` : "Loading analytics…"}
+                  </div>
+               </div>
+            </main>
          </>
       );
    }
@@ -76,14 +75,12 @@ function Analytics() {
       return { name: it.name ?? it[0], count: it.count ?? it[1], image_url: it.image_url ?? null };
    });
 
-   // Generate visually distinct HSL colors for each item to avoid repeats
-   const generatePalette = (n, s = 68, l = 55) => {
-      if (!n || n <= 0) return [];
-      return Array.from({ length: n }, (_, i) => `hsl(${Math.round((360 * i) / n)}, ${s}%, ${l}%)`);
-   };
+   // Brand palette for the charts (repeats if there are more items than colours)
+   const PALETTE = ["#6C4AB6", "#F28DB2", "#7FCBB0", "#F5C35B", "#9C86D9", "#F6A88A", "#6FB3D9"];
+   const generatePalette = (n) => Array.from({ length: Math.max(n, 0) }, (_, i) => PALETTE[i % PALETTE.length]);
 
-   const barBackgrounds = generatePalette(normalizedMostWorn.length, 62, 56);
-   const pieBackgrounds = generatePalette(favorites.length || 3, 62, 56);
+   const barBackgrounds = generatePalette(normalizedMostWorn.length);
+   const pieBackgrounds = generatePalette(favorites.length || 3);
 
    const mostWornChart = {
       labels: normalizedMostWorn.map((m) => m.name),
@@ -116,23 +113,9 @@ function Analytics() {
       <>
          <Navbar />
 
-         <div
-            style={{
-               minHeight: "100vh",
-               background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
-               padding: "3rem 2rem",
-               fontFamily: "'Inter', sans-serif",
-            }}
-         >
-            <div className="container">
-               <motion.h1
-                  className="fw-bold mb-5"
-                  style={{ color: colors.primary, fontSize: "2.5rem" }}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-               >
-                  Analytics 📊
-               </motion.h1>
+         <main className="sw-page">
+            <div className="sw-page-inner">
+               <PageHeader title="Analytics" intro="What you wear most, based on the outfits in your calendar." />
 
                <div className="row g-4">
                   {/* Most Worn */}
@@ -145,18 +128,14 @@ function Analytics() {
                      <div
                         style={{
                            background: "white",
-                           borderRadius: "20px",
-                           padding: "2rem",
-                           boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+                           border: `1px solid ${colors.border}`,
+                           borderRadius: "22px",
+                           padding: "1.75rem",
+                           boxShadow: "0 10px 30px rgba(91, 56, 140, 0.10)",
                            height: "100%",
                         }}
                      >
-                        <h4
-                           className="fw-bold mb-4"
-                           style={{ color: colors.primary }}
-                        >
-                           Most Worn Outfits
-                        </h4>
+                        <h2 className="sw-section-title">Most worn</h2>
 
                         <Bar
                            data={mostWornChart}
@@ -202,18 +181,14 @@ function Analytics() {
                      <div
                         style={{
                            background: "white",
-                           borderRadius: "20px",
-                           padding: "2rem",
-                           boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+                           border: `1px solid ${colors.border}`,
+                           borderRadius: "22px",
+                           padding: "1.75rem",
+                           boxShadow: "0 10px 30px rgba(91, 56, 140, 0.10)",
                            height: "100%",
                         }}
                      >
-                        <h4
-                           className="fw-bold mb-4"
-                           style={{ color: colors.primary }}
-                        >
-                           Favorite Styles
-                        </h4>
+                        <h2 className="sw-section-title">Favourite styles</h2>
 
                         <Pie
                            data={favoritesPie}
@@ -230,7 +205,7 @@ function Analytics() {
                   </motion.div>
                </div>
             </div>
-         </div>
+         </main>
       </>
    );
 }
