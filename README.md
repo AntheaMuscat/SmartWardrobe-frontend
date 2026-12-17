@@ -17,14 +17,15 @@ An IoT wardrobe assistant built with React. A Raspberry Pi camera photographs cl
 
 ## Demo mode
 
-By default, the app runs in **demo mode**. The backend and the Raspberry Pi are simulated in the browser with a sample wardrobe, so every page works without the hardware. A banner under the navigation bar shows when demo mode is on.
+The app uses the real backend and database for the wardrobe, outfits, analytics, calendar and chatbot. The **Raspberry Pi is simulated**, so the camera feed, capture, LED control and sensor readings all work without the hardware. A banner under the navigation bar shows what is simulated. If the backend can't be reached, the app falls back to a sample wardrobe so every page still works.
 
-To use the real Raspberry Pi and backend, create a `.env.local` file in this folder:
+Options for a `.env.local` file in this folder:
 
 ```
-REACT_APP_DEMO=false
-REACT_APP_PI_URL=http://<your-pi-ip>:8000
-REACT_APP_API_URL=https://<your-backend-url>
+REACT_APP_PI_DEMO=false                      # use the real Raspberry Pi
+REACT_APP_PI_URL=http://<your-pi-ip>:8000    # Raspberry Pi address
+REACT_APP_API_URL=https://<your-backend-url> # backend address
+REACT_APP_API_DEMO=true                      # always use sample data instead of the backend
 ```
 
 ## Running it

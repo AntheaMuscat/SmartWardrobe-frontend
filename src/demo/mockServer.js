@@ -1,6 +1,5 @@
-// Demo mode: answers the app's backend and Raspberry Pi requests in the browser
-// with sample data, so every page works without the hardware or the server.
-// Real third-party requests (such as the weather) still go to the network.
+// Simulated Raspberry Pi, plus sample wardrobe data used when the backend is
+// unavailable (or when REACT_APP_API_DEMO=true).
 
 import { API_URL, PI_URL } from "../config";
 import { clothingImage } from "./clothingArt";
@@ -289,8 +288,14 @@ const startsWithBase = (url, base) => {
    }
 };
 
-export function installMockServer() {
+const isFallbackWorthy = (res) => res.status >= 500;
+
+// Answers Raspberry Pi requests with simulated data (when PI_DEMO is on), and
+// backend requests with sample data when API_DEMO is on or the backend can't
+// be reached. Everything else goes to the network as normal.
+export function installMockServer({ piDemo, apiDemo }) {
    const realFetch = window.fetch.bind(window);
+   let warned = false;
 
    window.fetch = async (input, init = {}) => {
       const rawUrl = typeof input === "string" ? input : input.url;
@@ -302,14 +307,31 @@ export function installMockServer() {
          return realFetch(input, init);
       }
 
-      if (startsWithBase(url, API_URL)) {
-         await wait(250);
-         return handleApi(url.pathname, method, init);
-      }
-      if (startsWithBase(url, PI_URL)) {
+      if (piDemo && startsWithBase(url, PI_URL)) {
          await wait(150);
          return handlePi(url.pathname, method, init);
       }
+
+      if (startsWithBase(url, API_URL)) {
+         if (apiDemo) {
+            await wait(250);
+            return handleApi(url.pathname, method, init);
+         }
+         try {
+            const res = await realFetch(input, init);
+            if (!isFallbackWorthy(res)) return res;
+            throw new Error(`Backend returned ${res.status}`);
+         } catch (err) {
+            if (!warned) {
+               console.warn("Backend unavailable, using sample data instead:", err);
+               warned = true;
+            }
+            window.__swBackendFallback = true;
+            window.dispatchEvent(new Event("sw-backend-fallback"));
+            return handleApi(url.pathname, method, init);
+         }
+      }
+
       return realFetch(input, init);
    };
 }

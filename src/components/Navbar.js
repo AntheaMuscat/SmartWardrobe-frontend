@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { colors } from "../styles/theme";
-import { DEMO_MODE } from "../config";
+import { PI_DEMO, API_DEMO } from "../config";
 
 const links = [
    { path: "/", label: "Home", icon: "🏠" },
@@ -15,6 +16,15 @@ const links = [
 
 function Navbar() {
    const location = useLocation();
+   const [backendDown, setBackendDown] = useState(() => !!window.__swBackendFallback);
+
+   useEffect(() => {
+      const onFallback = () => setBackendDown(true);
+      window.addEventListener("sw-backend-fallback", onFallback);
+      return () => window.removeEventListener("sw-backend-fallback", onFallback);
+   }, []);
+
+   const usingSampleData = API_DEMO || backendDown;
 
    return (
       <header className="sw-header">
@@ -39,10 +49,11 @@ function Navbar() {
                })}
             </div>
          </nav>
-         {DEMO_MODE && (
+         {(PI_DEMO || usingSampleData) && (
             <div className="sw-demo-banner" role="status">
-               <strong>Demo mode</strong> · Sample wardrobe data, with the Raspberry Pi camera, LED and
-               sensors simulated
+               <strong>Demo mode</strong>
+               {PI_DEMO && " · Raspberry Pi camera, LED and sensors are simulated"}
+               {usingSampleData && " · Showing a sample wardrobe because the backend is unavailable"}
             </div>
          )}
       </header>

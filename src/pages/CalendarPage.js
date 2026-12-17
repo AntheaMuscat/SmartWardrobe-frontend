@@ -10,7 +10,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "../styles/CalendarStyles.css";
-import { API_URL, DEMO_MODE } from "../config";
+import { API_URL, API_DEMO } from "../config";
 
 const locales = { "en-GB": enGB };
 const localizer = dateFnsLocalizer({
@@ -23,7 +23,7 @@ const localizer = dateFnsLocalizer({
 
 // Google Login
 async function connectGoogle() {
-   if (DEMO_MODE) {
+   if (API_DEMO) {
       alert("Google Calendar sync is turned off in demo mode. Outfits you plan are saved in this browser session instead.");
       return;
    }
@@ -362,7 +362,7 @@ function CalendarPage() {
             </h1>
 
             <div style={{ textAlign: "center", marginBottom: "20px" }}>
-               {DEMO_MODE && (
+               {API_DEMO && (
                   <p style={{ color: "#64748b", fontSize: "0.9rem", marginBottom: "12px" }}>
                      Click any day to plan an outfit. In demo mode, plans are kept in this browser session.
                   </p>
@@ -891,7 +891,7 @@ function CalendarPage() {
                                        color: "#64748b",
                                     }}
                                  >
-                                    {DEMO_MODE
+                                    {API_DEMO
                                        ? "Will be saved to your demo calendar."
                                        : "Will be saved to your Google Calendar."}
                                  </p>

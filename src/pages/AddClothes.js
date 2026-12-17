@@ -55,7 +55,9 @@ function AddClothes() {
          setMessage(`Captured: ${data.file}`);
 
          toast.update(toastId, {
-            render: "Image captured — processing complete! Added to wardrobe.",
+            render: DEMO_MODE
+               ? "Simulated capture complete. With the Raspberry Pi connected, the photo is added to your wardrobe."
+               : "Image captured — processing complete! Added to wardrobe.",
             type: "success",
             isLoading: false,
             autoClose: 4000,
@@ -192,7 +194,7 @@ function AddClothes() {
 
             {DEMO_MODE && (
                <p style={{ marginTop: "0.25rem", color: colors.textMuted, fontSize: "0.9rem", textAlign: "center", maxWidth: 560 }}>
-                  Demo mode: the camera, LED strip and DHT sensor are simulated. Captured items are added to your sample wardrobe.
+                  Demo mode: no Raspberry Pi is connected, so the camera, LED strip and DHT sensor are simulated.
                </p>
             )}
             <p style={{ marginTop: "0.5rem", fontWeight: "500" }}>{message}</p>
