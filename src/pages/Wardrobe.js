@@ -3,12 +3,12 @@ import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../config";
 
 function Wardrobe() {
-   console.log("👟 Wardrobe component mounted");
-
    const [wardrobeData, setWardrobeData] = useState([]);
    const [selectedItems, setSelectedItems] = useState([]);
+   const [loaded, setLoaded] = useState(false);
    const navigate = useNavigate();
 
    const topsRef = useRef(null);
@@ -17,8 +17,6 @@ function Wardrobe() {
    const dressesRef = useRef(null);
    const shoesRef = useRef(null);
    const accessoriesRef = useRef(null);
-
-   const API_URL = "https://antheamuscat-smart-wardrobe-backend.hf.space";
 
    // Backend type arrays
    const topTypes = [
@@ -40,7 +38,6 @@ function Wardrobe() {
    ];
 
    useEffect(() => {
-      console.log("Fetching wardrobe...");
       fetch(`${API_URL}/wardrobe`, {
          mode: "cors",
          headers: { "Content-Type": "application/json" },
@@ -56,10 +53,13 @@ function Wardrobe() {
                style: item.style,
             }));
 
-            console.log("Normalized wardrobe:", wardrobe);
             setWardrobeData(wardrobe);
+            setLoaded(true);
          })
-         .catch((err) => console.error("Fetch failed:", err));
+         .catch((err) => {
+            console.error("Fetch failed:", err);
+            setLoaded(true);
+         });
    }, []);
 
    const handleSelect = (uniqueKey, e) => {
@@ -112,8 +112,7 @@ function Wardrobe() {
             body: JSON.stringify({ items: selectedItems }),
          });
 
-         const data = await res.json();
-         console.log("Delete response:", data);
+         await res.json();
 
          setWardrobeData((prev) =>
             prev.filter((item) => !selectedItems.includes(item.image_path))
@@ -218,6 +217,11 @@ function Wardrobe() {
             </div>
 
             <div className="container">
+               {loaded && wardrobeData.length === 0 && (
+                  <p className="text-center" style={{ color: colors.textMuted, fontSize: "1.1rem" }}>
+                     Your wardrobe is empty. Add clothes from the Add Clothes page to see them here.
+                  </p>
+               )}
                {Object.entries(categorized).map(([category, items], i) => {
                   if (!items.length) return null;
 

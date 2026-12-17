@@ -1,40 +1,33 @@
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import Wardrobe from "./pages/Wardrobe";
+import Outfits from "./pages/Outfits";
 import AddClothes from "./pages/AddClothes";
 import CalendarPage from "./pages/CalendarPage";
 import Chatbot from "./pages/Chatbot";
-import "./App.css";
 import Analytics from "./pages/Analytics";
+import SensorsInfo from "./pages/SensorsInfo";
+import "./App.css";
 
+// HashRouter keeps every page working on static hosting (such as GitHub Pages),
+// where the server can't redirect deep links like /wardrobe back to index.html.
 function App() {
-  return (
-    <Router>
-      <div className="app-container">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/wardrobe" element={<Wardrobe />} />
-          <Route path="/outfits" element={<Outfits />} />
-          <Route path="/add" element={<AddClothes />} />
-          <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/chat" element={<Chatbot />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/sensors" element={<SensorsInfo />} />
-        </Routes>
-
-        <nav className="bottom-nav">
-          <Link to="/"></Link>
-          <Link to="/wardrobe"></Link>
-          <Link to="/outfits"></Link>
-          <Link to="/add"></Link>
-          <Link to="/calendar"></Link>
-          <Link to="/chat"></Link>
-          <Link to="/analytics"></Link>
-          <Link to="/sensors"></Link>
-        </nav>
-      </div>
-    </Router>
-  );
+   return (
+      <HashRouter>
+         <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/wardrobe" element={<Wardrobe />} />
+            <Route path="/outfits" element={<Outfits />} />
+            <Route path="/otifits" element={<Navigate to="/outfits" replace />} />
+            <Route path="/add" element={<AddClothes />} />
+            <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/chatbot" element={<Chatbot />} />
+            <Route path="/analytics" element={<Analytics />} />
+            <Route path="/sensors" element={<SensorsInfo />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+         </Routes>
+      </HashRouter>
+   );
 }
 
 export default App;

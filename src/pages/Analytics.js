@@ -14,6 +14,7 @@ import {
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import { colors } from "../styles/theme";
+import { API_URL } from "../config";
 
 ChartJS.register(
    CategoryScale,
@@ -31,7 +32,7 @@ function Analytics() {
    const [error, setError] = useState(null);
 
    useEffect(() => {
-      fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/analytics", {
+      fetch(`${API_URL}/analytics`, {
          credentials: "include",
       })
          .then((res) => {
@@ -42,8 +43,25 @@ function Analytics() {
          .catch((err) => setError(err.message));
    }, []);
 
-   if (error) return <p style={{ color: "white" }}>Analytics error: {error}</p>;
-   if (!data) return <p style={{ color: "white" }}>Loading analytics...</p>;
+   if (error || !data) {
+      return (
+         <>
+            <Navbar />
+            <div
+               style={{
+                  minHeight: "100vh",
+                  background: `linear-gradient(135deg, ${colors.secondary}, ${colors.accent2})`,
+                  padding: "3rem 2rem",
+                  textAlign: "center",
+                  color: colors.primary,
+                  fontSize: "1.1rem",
+               }}
+            >
+               {error ? `Couldn't load analytics (${error}). Please try again later.` : "Loading analytics…"}
+            </div>
+         </>
+      );
+   }
 
    const mostWorn = data.most_worn || [];
    const favorites = data.favorites || [];

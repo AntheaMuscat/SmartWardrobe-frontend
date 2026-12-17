@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { API_URL } from "../config";
 
 function Home() {
    const [weatherData, setWeatherData] = useState(null);
@@ -110,7 +111,7 @@ function Home() {
    //  Fetch all outfits (stable reference)
    // ────────────────────────────────────────────────────────────────────────────────
    const fetchAllOutfits = useCallback((weatherCondition) => {
-      fetch(`https://antheamuscat-smart-wardrobe-backend.hf.space/wardrobe?nocache=${Date.now()}`)
+      fetch(`${API_URL}/wardrobe?nocache=${Date.now()}`)
          .then((res) => res.json())
          .then((data) => {
             const outfits = data.outfits || [];
@@ -184,7 +185,7 @@ function Home() {
                condition,
             };
 
-            fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/weather-log", {
+            fetch(`${API_URL}/weather-log`, {
                method: "POST",
                headers: { "Content-Type": "application/json" },
                body: JSON.stringify(formatted),

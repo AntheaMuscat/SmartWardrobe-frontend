@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
+import { API_URL } from "../config";
 
 function Outfits() {
    const [outfitSuggestions, setOutfitSuggestions] = useState({});
@@ -11,11 +12,9 @@ function Outfits() {
    }, []);
 
    const fetchOutfits = () => {
-      console.log("Fetching new outfits...");
-      fetch(`https://antheamuscat-smart-wardrobe-backend.hf.space/outfits?nocache=${Date.now()}`)
+      fetch(`${API_URL}/outfits?nocache=${Date.now()}`)
          .then((res) => res.json())
          .then((data) => {
-            console.log("Got data:", data);
             setOutfitSuggestions(data.outfit_suggestions || {});
          })
          .catch((err) => console.error("Fetch error:", err));
@@ -180,15 +179,15 @@ function Outfits() {
                                           </p>
                                        </div>
 
-                                       {/* Shoe Sugegstions */}
+                                       {/* Shoe Suggestions */}
                                        {shoes && (
                                           <div style={{ marginTop: 16 }}>
                                              <h6 style={{ color: colors.primary, marginBottom: 8 }}>Recommended Shoe</h6>
                                              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
                                                 <div style={{ width: 140, textAlign: "center" }}>
                                                    <img src={shoes.image_path} alt={shoes.type} style={{ width: 140, height: 110, objectFit: "contain", borderRadius: 8, background: "#f8f9fa" }} />
-                                                   <div style={{ fontSize: 0.95, fontWeight: 600, color: colors.primary }}>{capitalizeWords(shoes.type)}</div>
-                                                   <div style={{ fontSize: 0.85, color: "#666" }}>{capitalizeWords(shoes.colour)}</div>
+                                                   <div style={{ fontSize: "0.95rem", fontWeight: 600, color: colors.primary }}>{capitalizeWords(shoes.type)}</div>
+                                                   <div style={{ fontSize: "0.85rem", color: "#666" }}>{capitalizeWords(shoes.colour)}</div>
                                                 </div>
                                              </div>
                                           </div>
@@ -201,8 +200,8 @@ function Outfits() {
                                              <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
                                                 <div style={{ width: 120, textAlign: "center" }}>
                                                    <img src={accessories.image_path} alt={accessories.type} style={{ width: 120, height: 100, objectFit: "contain", borderRadius: 8, background: "#f8f9fa" }} />
-                                                   <div style={{ fontSize: 0.9, fontWeight: 600, color: colors.primary }}>{capitalizeWords(accessories.type)}</div>
-                                                   <div style={{ fontSize: 0.78, color: "#666" }}>{capitalizeWords(accessories.colour)}</div>
+                                                   <div style={{ fontSize: "0.9rem", fontWeight: 600, color: colors.primary }}>{capitalizeWords(accessories.type)}</div>
+                                                   <div style={{ fontSize: "0.8rem", color: "#666" }}>{capitalizeWords(accessories.colour)}</div>
                                                 </div>
                                              </div>
                                           </div>

@@ -1,46 +1,51 @@
 import { Link, useLocation } from "react-router-dom";
 import { colors } from "../styles/theme";
+import { DEMO_MODE } from "../config";
+
+const links = [
+   { path: "/", label: "Home", icon: "🏠" },
+   { path: "/wardrobe", label: "Wardrobe", icon: "👕" },
+   { path: "/outfits", label: "Outfits", icon: "✨" },
+   { path: "/add", label: "Add Clothes", icon: "📸" },
+   { path: "/calendar", label: "Calendar", icon: "📅" },
+   { path: "/chatbot", label: "Chatbot", icon: "💬" },
+   { path: "/analytics", label: "Analytics", icon: "📊" },
+   { path: "/sensors", label: "Sensors", icon: "📡" },
+];
 
 function Navbar() {
    const location = useLocation();
 
-   const links = [
-      { path: "/", label: "Home" },
-      { path: "/wardrobe", label: "Wardrobe" },
-      {path: "/otifits", label: "Outfits" },
-      { path: "/add", label: "Add Clothes" },
-      { path: "/calendar", label: "Calendar" },
-      { path: "/chatbot", label: "Chatbot" },
-      {path: "/analytics", label: "Analytics" },
-      {path: "/sensors", label: "Sensors" },
-   ];
-
    return (
-      <nav style={{
-         backgroundColor: colors.primary,
-         padding: "10px 20px",
-         display: "flex",
-         justifyContent: "space-around",
-         alignItems: "center",
-         color: "#fff",
-         position: "sticky",
-         top: 0,
-         zIndex: 1000
-      }}>
-         {links.map(link => (
-            <Link
-               key={link.path}
-               to={link.path}
-               style={{
-                  color: location.pathname === link.path ? colors.accent1 : "#fff",
-                  textDecoration: "none",
-                  fontWeight: location.pathname === link.path ? "bold" : "normal"
-               }}
-            >
-               {link.label}
+      <header className="sw-header">
+         <nav className="sw-nav" style={{ backgroundColor: colors.primary }} aria-label="Main">
+            <Link to="/" className="sw-brand">
+               <span aria-hidden="true">🧥</span> Smart Wardrobe
             </Link>
-         ))}
-      </nav>
+            <div className="sw-links">
+               {links.map((link) => {
+                  const active = location.pathname === link.path;
+                  return (
+                     <Link
+                        key={link.path}
+                        to={link.path}
+                        className={`sw-link${active ? " sw-link-active" : ""}`}
+                        aria-current={active ? "page" : undefined}
+                     >
+                        <span aria-hidden="true" className="sw-link-icon">{link.icon}</span>
+                        {link.label}
+                     </Link>
+                  );
+               })}
+            </div>
+         </nav>
+         {DEMO_MODE && (
+            <div className="sw-demo-banner" role="status">
+               <strong>Demo mode</strong> · Sample wardrobe data, with the Raspberry Pi camera, LED and
+               sensors simulated
+            </div>
+         )}
+      </header>
    );
 }
 

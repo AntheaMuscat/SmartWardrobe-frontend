@@ -1,70 +1,38 @@
-# Getting Started with Create React App
+# Smart Wardrobe 🧥
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An IoT wardrobe assistant built with React. A Raspberry Pi camera photographs clothes and adds them to a digital wardrobe, sensors track the wardrobe's temperature, humidity and motion, and the web app suggests outfits based on the weather and your style.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Home:** live Malta weather with a weather-appropriate outfit pick, filtered by style
+- **Wardrobe:** every item grouped into tops, bottoms, dresses, outerwear, shoes and accessories; select items to delete them or plan them on the calendar
+- **Outfits:** outfit suggestions per style, with recommended shoes and accessories
+- **Add Clothes:** Raspberry Pi camera feed and capture, LED colour/brightness control, and temperature and humidity readings
+- **Calendar:** plan outfits by day, synced to Google Calendar
+- **Chatbot:** "Luna", a style assistant for outfit ideas
+- **Analytics:** most-worn items and favourite styles
+- **Sensors:** a log of DHT sensor, motion and LED readings
 
-### `npm start`
+**Tech:** React 18, React Router, Bootstrap, Framer Motion, Chart.js, React Big Calendar. A Python backend serves the wardrobe data and connects to Google Calendar, and a Raspberry Pi runs the camera, LED strip and sensors.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Demo mode
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+By default, the app runs in **demo mode**. The backend and the Raspberry Pi are simulated in the browser with a sample wardrobe, so every page works without the hardware. A banner under the navigation bar shows when demo mode is on.
 
-### `npm test`
+To use the real Raspberry Pi and backend, create a `.env.local` file in this folder:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+REACT_APP_DEMO=false
+REACT_APP_PI_URL=http://<your-pi-ip>:8000
+REACT_APP_API_URL=https://<your-backend-url>
+```
 
-### `npm run build`
+## Running it
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+npm start        # development server at http://localhost:3000
+npm run build    # production build in /build, ready for static hosting
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The app uses hash-based URLs (such as `/#/wardrobe`) and relative asset paths, so the build works on static hosting such as GitHub Pages under any path.

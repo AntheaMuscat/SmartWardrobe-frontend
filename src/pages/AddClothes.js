@@ -3,6 +3,8 @@ import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { PI_URL, DEMO_MODE } from "../config";
+import { demoCameraFeed } from "../demo/clothingArt";
 
 function AddClothes() {
    const [humidityData, setHumidityData] = useState({});
@@ -10,7 +12,6 @@ function AddClothes() {
    const [color, setColor] = useState("#ffffff");
    const [message, setMessage] = useState("");
 
-   const PI_URL = "http://172.20.206.140:8000"; // Raspberry Pi IP
 
    //Humidity
    useEffect(() => {
@@ -88,10 +89,10 @@ function AddClothes() {
          });
 
          if (!response.ok) throw new Error('LED update failed');
-         toast.success("LED updated!");
+         toast.success("LED updated!", { toastId: "led-ok" });
       } catch (err) {
          console.error("LED Error:", err);
-         toast.error("Failed to update LED. Check Pi connection.");
+         toast.error("Failed to update LED. Check Pi connection.", { toastId: "led-err" });
       }
    };
 
@@ -174,7 +175,7 @@ function AddClothes() {
                }}
             >
                <img
-                  src={`${PI_URL}/video_feed`}
+                  src={DEMO_MODE ? demoCameraFeed : `${PI_URL}/video_feed`}
                   alt="Live Feed"
                   style={{
                      width: "100%",
@@ -189,6 +190,11 @@ function AddClothes() {
                />
             </div>
 
+            {DEMO_MODE && (
+               <p style={{ marginTop: "0.25rem", color: colors.textMuted, fontSize: "0.9rem", textAlign: "center", maxWidth: 560 }}>
+                  Demo mode: the camera, LED strip and DHT sensor are simulated. Captured items are added to your sample wardrobe.
+               </p>
+            )}
             <p style={{ marginTop: "0.5rem", fontWeight: "500" }}>{message}</p>
 
             
@@ -239,10 +245,24 @@ function AddClothes() {
                   <h3 style={{ color: colors.primary, marginBottom: "0.5rem" }}>
                      💡 LED Control
                   </h3>
+                  <div
+                     aria-hidden="true"
+                     style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: "50%",
+                        margin: "0 auto 1rem",
+                        background: color,
+                        opacity: 0.25 + brightness * 0.75,
+                        boxShadow: `0 0 ${10 + brightness * 30}px ${color}`,
+                        border: "2px solid rgba(0,0,0,0.08)",
+                        transition: "all 0.2s ease",
+                     }}
+                  />
                   <input
                      type="color"
                      value={color}
-                     onChange={(e) => setLed(e.target.value)}  // 👈 This now works
+                     onChange={(e) => setLed(e.target.value)}
                      style={{
                         marginBottom: "1rem",
                         width: "60%",
@@ -258,7 +278,7 @@ function AddClothes() {
                      max="1"
                      step="0.05"
                      value={brightness}
-                     onChange={(e) => setLed(color, parseFloat(e.target.value))}  // 👈 Pass color too
+                     onChange={(e) => setLed(color, parseFloat(e.target.value))}
                      style={{ width: "100%" }}
                   />
                </div>

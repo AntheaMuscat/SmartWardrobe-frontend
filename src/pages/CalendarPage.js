@@ -10,6 +10,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import "../styles/CalendarStyles.css";
+import { API_URL, DEMO_MODE } from "../config";
 
 const locales = { "en-GB": enGB };
 const localizer = dateFnsLocalizer({
@@ -22,8 +23,12 @@ const localizer = dateFnsLocalizer({
 
 // Google Login
 async function connectGoogle() {
+   if (DEMO_MODE) {
+      alert("Google Calendar sync is turned off in demo mode. Outfits you plan are saved in this browser session instead.");
+      return;
+   }
    try {
-      const res = await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/google/login", {
+      const res = await fetch(`${API_URL}/google/login`, {
          method: "GET",
          credentials: "include",
       });
@@ -68,7 +73,7 @@ function CalendarPage() {
       try {
          setCalendarLoading(true);
 
-         const res = await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/calendar/list", {
+         const res = await fetch(`${API_URL}/calendar/list`, {
             credentials: "include",
          });
 
@@ -132,7 +137,7 @@ function CalendarPage() {
             end.setHours(today.getHours() + index + 1, 0, 0);
 
             // Auto add without showing modal
-            fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/calendar/add", {
+            fetch(`${API_URL}/calendar/add`, {
                method: "POST",
                headers: { "Content-Type": "application/json" },
                credentials: "include",
@@ -155,7 +160,7 @@ function CalendarPage() {
    const loadWardrobe = async () => {
       try {
          setLoading(true);
-         const res = await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/wardrobe");
+         const res = await fetch(`${API_URL}/wardrobe`);
          const data = await res.json();
          setWardrobe(data.wardrobe || []);
       } catch (err) {
@@ -209,7 +214,7 @@ function CalendarPage() {
          setModalOpen(false);
 
          try {
-            await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/calendar/add", {
+            await fetch(`${API_URL}/calendar/add`, {
                method: "POST",
                headers: { "Content-Type": "application/json" },
                credentials: "include",
@@ -247,7 +252,7 @@ function CalendarPage() {
 
          if (typeof event.id === "string") {
             try {
-               await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/calendar/delete", {
+               await fetch(`${API_URL}/calendar/delete`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   credentials: "include",
@@ -357,6 +362,11 @@ function CalendarPage() {
             </h1>
 
             <div style={{ textAlign: "center", marginBottom: "20px" }}>
+               {DEMO_MODE && (
+                  <p style={{ color: "#64748b", fontSize: "0.9rem", marginBottom: "12px" }}>
+                     Click any day to plan an outfit. In demo mode, plans are kept in this browser session.
+                  </p>
+               )}
                <button
                   onClick={connectGoogle}
                   style={{
@@ -881,7 +891,9 @@ function CalendarPage() {
                                        color: "#64748b",
                                     }}
                                  >
-                                    Will be saved to your Google Calendar.
+                                    {DEMO_MODE
+                                       ? "Will be saved to your demo calendar."
+                                       : "Will be saved to your Google Calendar."}
                                  </p>
                               </div>
 

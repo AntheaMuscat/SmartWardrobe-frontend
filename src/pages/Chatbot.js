@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
+import { API_URL } from "../config";
 
 function Chatbot() {
    const [messages, setMessages] = useState([
@@ -36,7 +37,7 @@ function Chatbot() {
       setTyping(true);
 
       try {
-         const res = await fetch("https://antheamuscat-smart-wardrobe-backend.hf.space/chat", {
+         const res = await fetch(`${API_URL}/chat`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

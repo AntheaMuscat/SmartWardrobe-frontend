@@ -4,8 +4,8 @@ import Navbar from "../components/Navbar";
 import { colors } from "../styles/theme";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { PI_URL, DEMO_MODE } from "../config";
 
-const PI_URL = "http://172.20.206.140:8000";
 
 export default function SensorsInfo() {
    const [logs, setLogs] = useState([]);
@@ -61,8 +61,9 @@ export default function SensorsInfo() {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2, duration: 0.5 }}
                >
-                  Live temperature, humidity, motion, and LED status from your Raspberry Pi sensors.
-                  Updates every 10 seconds.
+                  {DEMO_MODE
+                     ? "Simulated temperature, humidity, motion and LED readings (no Raspberry Pi connected). Updates every 10 seconds."
+                     : "Live temperature, humidity, motion, and LED status from your Raspberry Pi sensors. Updates every 10 seconds."}
                </motion.p>
 
                {loading ? (
