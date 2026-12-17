@@ -76,7 +76,7 @@ function Analytics() {
    });
 
    // Brand palette for the charts (repeats if there are more items than colours)
-   const PALETTE = ["#6C4AB6", "#F28DB2", "#7FCBB0", "#F5C35B", "#9C86D9", "#F6A88A", "#6FB3D9"];
+   const PALETTE = ["#6C4AB6", "#7FCBB0", "#F5C35B", "#8FB8E8", "#B9A6E8", "#5FA28B", "#E0B24A"];
    const generatePalette = (n) => Array.from({ length: Math.max(n, 0) }, (_, i) => PALETTE[i % PALETTE.length]);
 
    const barBackgrounds = generatePalette(normalizedMostWorn.length);

@@ -72,9 +72,9 @@ export default function SensorsInfo() {
                   <>
                      <div className="row g-3 mb-4">
                         {[
-                           ["Temperature", `${latest.temperature ?? "—"}°C`, "#FDEEF4"],
+                           ["Temperature", `${latest.temperature ?? "—"}°C`, "#FFF4D9"],
                            ["Humidity", `${latest.humidity ?? "—"}%`, "#E9F7F1"],
-                           ["Motion", latest.motion_detected ? "Detected" : "None", "#FFF6DD"],
+                           ["Motion", latest.motion_detected ? "Detected" : "None", "#EAF3FF"],
                            ["Light", ledSwatch(latest), "#F1EBFC"],
                         ].map(([label, value, bg]) => (
                            <div key={label} className="col-6 col-lg-3">

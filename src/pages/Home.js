@@ -312,7 +312,7 @@ function Home() {
                            className="sw-card h-100"
                            style={{
                               padding: "28px",
-                              background: "linear-gradient(160deg, #FFFFFF 0%, #FDEEF4 100%)",
+                              background: "linear-gradient(160deg, #FFFFFF 0%, #EEF5FF 100%)",
                            }}
                            initial={{ opacity: 0, y: 12 }}
                            animate={{ opacity: 1, y: 0 }}

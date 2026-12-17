@@ -1,5 +1,5 @@
 /* Smart Wardrobe: global styles
-   Palette: plum ink #33264A, wardrobe violet #6C4AB6, blush #F6C9DA,
+   Palette: plum ink #33264A, wardrobe violet #6C4AB6, lilac #E4DBF7,
    lilac mist #EFE8FB, mint #CFEFE2, butter #FFE3A3.
    Type: Fredoka (headings) + Nunito Sans (text). */
 
@@ -8,8 +8,8 @@
    --sw-muted: #7b6f8c;
    --sw-violet: #6c4ab6;
    --sw-violet-dark: #583a9c;
-   --sw-blush: #f6c9da;
-   --sw-blush-soft: #fdeef4;
+   --sw-blush: #e4dbf7;
+   --sw-blush-soft: #f5f1fd;
    --sw-lilac: #efe8fb;
    --sw-mint: #cfefe2;
    --sw-butter: #ffe3a3;
@@ -28,7 +28,7 @@
    --toastify-color-info: #6c4ab6;
    --toastify-color-success: #3e9b7b;
    --toastify-color-warning: #e0a526;
-   --toastify-color-error: #d9477a;
+   --toastify-color-error: #c8483c;
    --toastify-font-family: var(--sw-text);
 }
 
@@ -184,7 +184,7 @@ input[type="range"] {
    margin-top: -3.5px;
    border-radius: 50%;
    background: #fff;
-   box-shadow: inset 0 0 0 1.5px #d99ab4;
+   box-shadow: inset 0 0 0 1.5px #a58ad8;
 }
 
 .sw-link-active::after {
@@ -199,11 +199,11 @@ input[type="range"] {
 
 .sw-demo-banner {
    background: var(--sw-blush-soft);
-   color: #8a3d5f;
+   color: #5a3a9c;
    font-size: 0.82rem;
    text-align: center;
    padding: 0.35rem 1rem;
-   border-top: 1px solid #f6dbe6;
+   border-top: 1px solid #e6ddf8;
 }
 
 /* ── Shared page pieces ── */
@@ -260,12 +260,12 @@ input[type="range"] {
 
 .sw-btn-danger {
    background: #fff;
-   color: #c2386b;
-   box-shadow: inset 0 0 0 1.5px #f1b9cd;
+   color: #c0392b;
+   box-shadow: inset 0 0 0 1.5px #f0c3bd;
 }
 
 .sw-btn-danger:hover {
-   background: #fdeef4;
+   background: #fdf2f0;
 }
 
 .sw-btn:disabled {
@@ -336,7 +336,7 @@ textarea:focus-visible {
 /* ── Page layout ── */
 .sw-page {
    min-height: calc(100vh - 90px);
-   background: linear-gradient(165deg, #fff6fa 0%, #f6f0fd 55%, #efe8fb 100%);
+   background: linear-gradient(165deg, #fbfaff 0%, #f5f1fd 55%, #eee8fb 100%);
    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 4rem;
 }
 

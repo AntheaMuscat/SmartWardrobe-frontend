@@ -154,7 +154,7 @@ function AddClothes() {
                         <h2 style={panelTitle}>Inside the wardrobe</h2>
                         <div className="d-flex gap-3">
                            {[
-                              ["Temperature", humidityData.temperature, "°C", "#FDEEF4"],
+                              ["Temperature", humidityData.temperature, "°C", "#FFF4D9"],
                               ["Humidity", humidityData.humidity, "%", "#E9F7F1"],
                            ].map(([label, value, unit, bg]) => (
                               <div key={label} style={{ flex: 1, background: bg, borderRadius: 16, padding: "12px 14px" }}>
