@@ -99,7 +99,7 @@ function Chatbot() {
    return (
       <>
          <Navbar />
-         <main className="sw-page" style={{ paddingBottom: "2rem" }}>
+         <main className="sw-page" style={{ paddingTop: "2rem", paddingBottom: "2rem" }}>
             <div className="sw-page-inner" style={{ maxWidth: 880 }}>
                <section
                   className="sw-card"

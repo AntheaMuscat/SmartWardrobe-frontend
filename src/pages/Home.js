@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { colors } from "../styles/theme";
 import Navbar from "../components/Navbar";
 import PageHeader from "../components/PageHeader";
 import { API_URL } from "../config";
 
 function Home() {
+   const reduceMotion = useReducedMotion();
    const [weatherData, setWeatherData] = useState(null);
    const [allItems, setAllItems] = useState([]);
    const [outfitData, setOutfitData] = useState(null);
@@ -293,6 +294,8 @@ function Home() {
    };
 
    const capitalize = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : "");
+   // a new key makes the hangers swing in again when the outfit changes
+   const outfitKey = (outfitData || []).map((i) => i?.image_path).join("|");
 
    return (
       <>
@@ -427,51 +430,71 @@ function Home() {
                         </div>
 
                         {outfitData ? (
-                           <div
-                              className="d-grid"
-                              style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16 }}
-                           >
-                              {outfitData.map(
-                                 (item, i) =>
-                                    item && (
-                                       <figure key={i} style={{ margin: 0 }}>
-                                          <img
-                                             src={item.image_path}
-                                             alt={item.type}
-                                             style={{
-                                                width: "100%",
-                                                height: 200,
-                                                objectFit: "contain",
-                                                background: "#FBF7FD",
-                                                borderRadius: 18,
-                                                padding: 14,
-                                             }}
-                                          />
-                                          <figcaption style={{ padding: "10px 4px 0" }}>
-                                             <strong style={{ display: "block", textTransform: "capitalize" }}>
-                                                {item.type}
+                           <div className="sw-rail-wrap">
+                              <div className="sw-rail" aria-hidden="true" />
+                              <div className="sw-rail-items">
+                                 {outfitData.map(
+                                    (item, i) =>
+                                       item && (
+                                          <motion.figure
+                                             key={`${outfitKey}-${i}`}
+                                             className="sw-hanging"
+                                             style={{ transformOrigin: "50% 0%" }}
+                                             initial={reduceMotion ? false : { rotate: i % 2 ? 8 : -8 }}
+                                             animate={{ rotate: 0 }}
+                                             transition={{ type: "spring", stiffness: 110, damping: 6, delay: i * 0.12 }}
+                                          >
+                                             <svg viewBox="0 0 120 60" aria-hidden="true">
+                                                <path
+                                                   d="M60 22V16c0-3 2-4 4-5.5 2-1.4 3.5-3.3 3.5-6A7.5 7.5 0 0 0 53 3"
+                                                   stroke="#8B71CF"
+                                                   strokeWidth="3"
+                                                   fill="none"
+                                                   strokeLinecap="round"
+                                                />
+                                                <path
+                                                   d="M60 22 8 50c-4 2.2-2.6 7 1.8 7h100.4c4.4 0 5.8-4.8 1.8-7L60 22Z"
+                                                   stroke="#8B71CF"
+                                                   strokeWidth="3"
+                                                   fill="none"
+                                                   strokeLinejoin="round"
+                                                />
+                                             </svg>
+                                             <img src={item.image_path} alt={item.type} />
+                                             <figcaption>
+                                                <strong style={{ display: "block", textTransform: "capitalize" }}>
+                                                   {item.type}
+                                                </strong>
+                                                <span
+                                                   style={{
+                                                      color: colors.textMuted,
+                                                      textTransform: "capitalize",
+                                                      fontSize: "0.9rem",
+                                                   }}
+                                                >
+                                                   {item.colour} · {item.style}
+                                                </span>
                                                 {isOuterwear(item.type) && (
                                                    <span
                                                       style={{
-                                                         marginLeft: 8,
+                                                         display: "inline-block",
+                                                         marginLeft: 6,
                                                          background: colors.mint,
                                                          color: "#2F6F58",
                                                          borderRadius: 999,
                                                          padding: "1px 8px",
                                                          fontSize: "0.75rem",
+                                                         fontWeight: 700,
                                                       }}
                                                    >
                                                       Layer
                                                    </span>
                                                 )}
-                                             </strong>
-                                             <span style={{ color: colors.textMuted, textTransform: "capitalize", fontSize: "0.92rem" }}>
-                                                {item.colour} · {item.style}
-                                             </span>
-                                          </figcaption>
-                                       </figure>
-                                    )
-                              )}
+                                             </figcaption>
+                                          </motion.figure>
+                                       )
+                                 )}
+                              </div>
                            </div>
                         ) : (
                            <div

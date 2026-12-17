@@ -35,6 +35,7 @@ function Outfits() {
          <main className="sw-page">
             <div className="sw-page-inner">
                <PageHeader
+                  overlap={false}
                   title="Outfit ideas"
                   intro="Combinations from your wardrobe, grouped by style, with shoes and an accessory to finish the look."
                >
