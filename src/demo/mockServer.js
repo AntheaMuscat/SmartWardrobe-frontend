@@ -306,12 +306,19 @@ const getGoogleToken = () => {
 
 // Adds the signed Google token (from the Calendar login popup) to backend requests,
 // so Google Calendar works even when the browser blocks third-party cookies.
+// Requests are sent without cookies: the Hugging Face Spaces proxy answers CORS
+// preflight requests itself and drops Access-Control-Allow-Credentials, so any
+// request with credentials: "include" would be blocked. The token header replaces
+// the session cookie.
 const withGoogleHeader = (input, init) => {
    const token = getGoogleToken();
-   if (!token) return [input, init];
-   const headers = new Headers(init.headers || (typeof input === "object" ? input.headers : undefined));
-   headers.set("X-Google-Session", token);
-   return [input, { ...init, headers }];
+   const next = { ...init, credentials: "omit" };
+   if (token) {
+      const headers = new Headers(init.headers || (typeof input === "object" ? input.headers : undefined));
+      headers.set("X-Google-Session", token);
+      next.headers = headers;
+   }
+   return [input, next];
 };
 
 // Simulates the Raspberry Pi (when PI_DEMO is on), and answers wardrobe requests
